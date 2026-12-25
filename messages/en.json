@@ -1,0 +1,385 @@
+{
+  "common": {
+    "brand": "Devfolio",
+    "getStarted": "Get Started",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "dashboard": "Dashboard",
+    "language": "Language",
+    "demoBadge": "Demo data",
+    "loading": "Loading…",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "copy": "Copy",
+    "copied": "Copied",
+    "generate": "Generate",
+    "back": "Back",
+    "error": "Something went wrong. Please try again.",
+    "notFound": "Not found",
+    "notFoundText": "The page was not found or has moved."
+  },
+  "nav": {
+    "features": "Features",
+    "howItWorks": "How it works",
+    "pricing": "Pricing",
+    "faq": "FAQ",
+    "signIn": "Sign in",
+    "getStarted": "Get Started"
+  },
+  "hero": {
+    "title": "Your Work Deserves to Be Seen.",
+    "subtitle": "Turn your everyday coding activity into measurable progress, professional achievements, and a portfolio that speaks for itself.",
+    "primary": "Get Started",
+    "secondary": "Explore Features"
+  },
+  "preview": {
+    "label": "Product preview",
+    "week": "Weekly progress",
+    "activity": "Recent activity",
+    "projects": "Projects",
+    "achievement": "AI achievement",
+    "portfolio": "Portfolio preview",
+    "commits": "commits",
+    "activeRepos": "active repositories",
+    "achievementText": "Implemented JWT-based authentication and improved API security through token validation.",
+    "portfolioText": "Full-stack developer · React, Next.js, PostgreSQL",
+    "aiInterpretation": "AI interpretation"
+  },
+  "problem": {
+    "title": "Good work goes unnoticed",
+    "subtitle": "Everyday effort dissolves into GitHub commits while the portfolio and resume wait.",
+    "items": [
+      {
+        "title": "Forgotten achievements",
+        "text": "Work done over a week fades within a month."
+      },
+      {
+        "title": "Scattered history",
+        "text": "Projects, commits, and achievements live in different places."
+      },
+      {
+        "title": "Empty resume",
+        "text": "Describing real experience in professional language is hard."
+      },
+      {
+        "title": "Invisible progress",
+        "text": "You never notice how far you have come."
+      },
+      {
+        "title": "Time-consuming portfolio",
+        "text": "Building a portfolio by hand is slow and tedious."
+      }
+    ]
+  },
+  "solution": {
+    "title": "One platform for every achievement",
+    "text": "Devfolio connects to GitHub, analyzes your activity, and turns it into portfolio cases, weekly reports, and resume bullets. You keep writing code — Devfolio documents the rest."
+  },
+  "features": {
+    "title": "Core features",
+    "items": [
+      {
+        "title": "Smart GitHub integration",
+        "text": "Pick repositories and track activity automatically."
+      },
+      {
+        "title": "AI project analysis",
+        "text": "AI extracts goals, features, and your contribution from commits and PRs."
+      },
+      {
+        "title": "Progress tracking",
+        "text": "See weekly and monthly activity on clear charts."
+      },
+      {
+        "title": "Weekly reports",
+        "text": "A motivating summary of what you built every week."
+      },
+      {
+        "title": "Portfolio generator",
+        "text": "Turn analyzed projects into a professional portfolio and publish it."
+      },
+      {
+        "title": "Resume builder",
+        "text": "Get resume-ready bullet points and skills from your projects."
+      }
+    ]
+  },
+  "how": {
+    "title": "How it works",
+    "steps": [
+      {
+        "title": "Connect your GitHub",
+        "text": "Secure OAuth in a couple of clicks."
+      },
+      {
+        "title": "Select repositories",
+        "text": "Mark only the projects you want to track."
+      },
+      {
+        "title": "Let AI analyze",
+        "text": "AI describes achievements from commits, PRs, and README data."
+      },
+      {
+        "title": "Get reports and a portfolio",
+        "text": "Edit and share weekly digests and a portfolio."
+      }
+    ]
+  },
+  "pricing": {
+    "title": "Pricing",
+    "note": "Prices are placeholders and easy to change. Real payments are not enabled yet.",
+    "perMonth": "/ mo",
+    "plans": [
+      {
+        "name": "Free",
+        "price": "$0",
+        "features": [
+          "Up to 2 projects",
+          "Basic progress tracking",
+          "Basic portfolio",
+          "Weekly summaries"
+        ],
+        "cta": "Start free"
+      },
+      {
+        "name": "Pro",
+        "price": "$19",
+        "features": [
+          "Unlimited projects",
+          "Advanced AI analysis",
+          "Detailed analytics",
+          "Resume-ready descriptions",
+          "Portfolio customization"
+        ],
+        "cta": "Choose Pro"
+      },
+      {
+        "name": "Premium",
+        "price": "$49",
+        "features": [
+          "Everything in Pro",
+          "PDF resume export",
+          "Job-description adaptation",
+          "Advanced integrations",
+          "Custom portfolio domain"
+        ],
+        "cta": "Choose Premium"
+      }
+    ]
+  },
+  "faq": {
+    "title": "Frequently asked questions",
+    "items": [
+      {
+        "q": "How does GitHub integration work?",
+        "a": "When you sign in with GitHub we request access and sync metadata for the repositories you select."
+      },
+      {
+        "q": "What information is analyzed?",
+        "a": "Commit messages, changed file names, PR descriptions, README content, and dependency manifests."
+      },
+      {
+        "q": "How does AI generate descriptions?",
+        "a": "AI relies only on real metadata and returns structured JSON, without inventing facts."
+      },
+      {
+        "q": "Are private repositories supported?",
+        "a": "Yes, only through your OAuth access. They are never shown publicly."
+      },
+      {
+        "q": "Can I edit generated content?",
+        "a": "Yes — any description, bullet, or skill can be edited."
+      },
+      {
+        "q": "How is my personal data protected?",
+        "a": "Data is isolated with Supabase RLS, tokens are encrypted, and nothing secret reaches the client."
+      }
+    ]
+  },
+  "footer": {
+    "product": "Product",
+    "company": "Company",
+    "legal": "Legal",
+    "about": "About",
+    "careers": "Careers",
+    "blog": "Blog",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "rights": "All rights reserved."
+  },
+  "auth": {
+    "loginTitle": "Welcome back",
+    "loginSubtitle": "Sign in to your Devfolio account",
+    "registerTitle": "Join Devfolio",
+    "registerSubtitle": "Register with GitHub or email",
+    "github": "Continue with GitHub",
+    "email": "Email",
+    "emailPlaceholder": "you@example.com",
+    "continueEmail": "Continue with Email",
+    "demo": "Enter demo mode",
+    "noAccount": "Don't have an account?",
+    "haveAccount": "Already have an account?",
+    "registerLink": "Sign up",
+    "loginLink": "Sign in",
+    "or": "or",
+    "magicSent": "Sign-in link sent. Check your inbox.",
+    "oauthError": "OAuth sign-in failed. Please try again.",
+    "oauthUnavailable": "OAuth is not configured yet. Use demo mode."
+  },
+  "sidebar": {
+    "overview": "Overview",
+    "projects": "My Projects",
+    "activity": "Activity",
+    "insights": "AI Insights",
+    "reports": "Reports",
+    "portfolio": "Portfolio",
+    "resume": "Resume",
+    "settings": "Settings"
+  },
+  "dashboard": {
+    "welcome": "Welcome back, {name}",
+    "subtitle": "How is your progress today?",
+    "totalProjects": "Total projects",
+    "totalCommits": "Total commits",
+    "activeRepos": "Active repositories",
+    "skills": "Skills detected",
+    "weeklyActivity": "Weekly activity",
+    "monthlyActivity": "Monthly activity",
+    "commitHistory": "Commit history",
+    "contributions": "Project contribution distribution",
+    "recentAchievements": "Recent achievements",
+    "latestReport": "Latest AI report",
+    "noAchievements": "No achievements yet. Start by analyzing a project.",
+    "noReport": "No reports yet. Create a weekly report in the Reports section."
+  },
+  "projects": {
+    "title": "My Projects",
+    "subtitle": "Tracked repositories",
+    "connect": "Connect GitHub",
+    "sync": "Sync now",
+    "select": "Select repositories",
+    "tracked": "Tracked",
+    "notTracked": "Not tracked",
+    "track": "Track",
+    "untrack": "Untrack",
+    "empty": "No repositories yet.",
+    "private": "Private",
+    "public": "Public",
+    "syncDone": "Sync completed"
+  },
+  "activity": {
+    "title": "Activity",
+    "subtitle": "Commits and pull requests",
+    "commits": "Commits",
+    "pullRequests": "Pull requests",
+    "empty": "No activity yet."
+  },
+  "insights": {
+    "title": "AI Insights",
+    "subtitle": "Findings from analyzed projects",
+    "analyze": "Analyze",
+    "analyzing": "Analyzing…",
+    "summary": "Project summary",
+    "objectives": "Objectives",
+    "technologies": "Technologies",
+    "features": "Features",
+    "contributions": "Technical contributions",
+    "milestones": "Milestones",
+    "achievements": "Achievements",
+    "resumeBullets": "Resume bullets",
+    "skills": "Suggested skills",
+    "empty": "No analyzed projects yet. Pick a project and press “Analyze”.",
+    "notRun": "Not analyzed yet",
+    "label": "AI interpretation"
+  },
+  "reports": {
+    "title": "Weekly Reports",
+    "subtitle": "Activity summaries",
+    "generate": "Generate report",
+    "restStatus": "Not applicable · Rest / Study Break",
+    "activeStatus": "Active week",
+    "totalActivity": "Total activity",
+    "reposWorked": "Repositories worked on",
+    "importantCommits": "Important commits",
+    "completedFeatures": "Completed features",
+    "fixedIssues": "Fixed issues",
+    "newTech": "New technologies",
+    "summary": "AI summary",
+    "achievements": "Worth adding to portfolio",
+    "motivation": "Motivation",
+    "empty": "No reports yet. Generate your first one."
+  },
+  "portfolio": {
+    "title": "Portfolio",
+    "subtitle": "Project cards",
+    "preview": "Preview",
+    "edit": "Edit",
+    "publicProfile": "Public profile",
+    "copyMarkdown": "Copy Markdown",
+    "visibility": "Visibility",
+    "public": "Public",
+    "private": "Private",
+    "makePublic": "Make public",
+    "makePrivate": "Make private",
+    "goals": "Goals",
+    "features": "Features",
+    "contribution": "Personal contribution",
+    "achievements": "Achievements",
+    "technologies": "Technologies",
+    "githubUrl": "GitHub URL",
+    "demoUrl": "Live demo URL",
+    "description": "Description",
+    "titleField": "Title",
+    "noProjects": "No portfolio projects yet. After analyzing a project press “Generate portfolio”.",
+    "generate": "Generate portfolio",
+    "linkCopied": "Link copied",
+    "unavailable": "Profile unavailable",
+    "unavailableText": "This profile is private or was not found."
+  },
+  "resume": {
+    "title": "Resume",
+    "subtitle": "Build your professional resume",
+    "summary": "Professional summary",
+    "experience": "Experience",
+    "bullets": "Project bullets",
+    "skills": "Skills",
+    "targetRole": "Target role",
+    "targetPlaceholder": "e.g. Frontend Developer",
+    "adapt": "Adapt to job description",
+    "adapting": "Adapting…",
+    "generate": "Generate resume",
+    "print": "Export PDF (print)",
+    "copyText": "Copy text",
+    "empty": "Resume is empty. Press “Generate resume”."
+  },
+  "settings": {
+    "title": "Settings",
+    "profile": "Profile",
+    "fullName": "Full name",
+    "username": "Username",
+    "headline": "Headline",
+    "headlinePlaceholder": "Full-stack developer",
+    "avatarUrl": "Avatar URL",
+    "audioNotifications": "Notifications",
+    "audioNotificationsText": "Notify me about weekly reports",
+    "publicProfile": "Public profile",
+    "publicProfileText": "Recruiters can view your public profile",
+    "github": "GitHub",
+    "connected": "Connected",
+    "notConnected": "Not connected",
+    "connect": "Connect",
+    "account": "Account",
+    "signOut": "Sign out",
+    "deleteAccount": "Delete account",
+    "deleteConfirm": "Delete your account? This action cannot be undone.",
+    "saved": "Changes saved"
+  },
+  "public": {
+    "projects": "Projects",
+    "viewGithub": "Open on GitHub",
+    "liveDemo": "Live demo",
+    "poweredBy": "Powered by Devfolio"
+  }
+}
