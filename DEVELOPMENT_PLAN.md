@@ -43,7 +43,7 @@ Telegram notifications, Excel/CSV export, advanced resume adaptation, custom dom
 - **Supabase**: PostgreSQL, Auth (GitHub OAuth + email), RLS.
 - **next-intl** for localization; route segment `[locale]`? — decided: cookie + `NEXT_PUBLIC_DEFAULT_LOCALE=kk` via next-intl without locale prefix, keeping URLs clean (`/dashboard`, `/portfolio`, `/u/[username]`); selector writes locale cookie.
 - **Data flow**: Browser → Server Components / route handlers → Supabase (server client) → Postgres with RLS. Credentials and tokens never reach the browser.
-- **Demo mode**: a dedicated seeded demo dataset (JSON + in-memory store) used when `DEMO_MODE` or when Supabase env is absent; UI shows a "Demo data" badge everywhere sample data appears.
+- **Demo mode**: a dedicated seeded demo dataset (JSON + in-memory store). Without Supabase env it is implicit; with Supabase env the login page opts in via a `devfolio_demo` cookie so real auth and demo mode can coexist. UI shows a "Demo data" badge everywhere sample data appears.
 
 ## 4. Technology Stack
 
@@ -127,6 +127,7 @@ Relationships: everything hangs off `user_id` (FK → auth.users); repository-sc
 - Incremental sync: per repo cursor = last successful commit timestamp; only fetch newer commits, PRs updated since cursor; fetch README + dependency manifests (truncated), never full source.
 - Respect rate limits (handle 403 + `x-ratelimit-reset`, back off, surface friendly error, log in `sync_history`).
 - Private repos: allowed only through the user's own OAuth token; never exposed publicly.
+- Implemented: GitHub OAuth requests `read:user repo`; the provider token is stored server-side (AES-256-GCM when `TOKEN_ENCRYPTION_KEY` is set), repositories are upserted, and tracked repos sync commits (incrementally by last commit timestamp, with changed file names for recent commits) and pull requests. Full source code is never downloaded.
 
 ## 10. AI Integration Strategy
 
@@ -199,3 +200,10 @@ Relationships: everything hangs off `user_id` (FK → auth.users); repository-sc
 - Routes: `/dashboard` (overview), `/dashboard/projects`, `/dashboard/activity`, `/dashboard/insights`, `/dashboard/reports`, `/portfolio`, `/resume`, `/settings`, `/u/[username]` — all app pages except `/u/[username]` share one sidebar shell.
 - Pricing placeholder: Free $0, Pro $19, Premium $49 per month; no payments.
 - Default locale `kk`, selectable `en`/`ru`; locale stored in cookie.
+- Signed-in users read/write real Supabase rows (RLS owner policies, explicit authenticated grants in migration 0002). The demo dataset is never mixed into a real account; signed-in users do not see the demo badge.
+- Migrations 0002 and 0003 are required for real accounts: table grants, a collision-safe signup trigger that creates profiles/settings, and read-only public profile views.
+
+## 18. Implementation Status
+
+- **Done and verified in this environment:** landing, i18n (kk/en/ru), demo entry with and without Supabase env, dashboard/projects/activity/insights/reports/portfolio/resume/settings UI, public profile visibility toggle, Supabase route protection, build/lint/unit/e2e.
+- **Implemented, pending live credentials:** real Supabase persistence, GitHub OAuth + repo/commit/PR sync, AI provider (`OpenAICompatibleProvider`). Migrations 0002 and 0003 must be applied to the project; the Supabase GitHub provider was disabled and no authenticated test session was available.

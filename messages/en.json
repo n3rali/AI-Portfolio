@@ -18,7 +18,8 @@
     "back": "Back",
     "error": "Something went wrong. Please try again.",
     "notFound": "Not found",
-    "notFoundText": "The page was not found or has moved."
+    "notFoundText": "The page was not found or has moved.",
+    "exitDemo": "Exit demo mode"
   },
   "nav": {
     "features": "Features",
@@ -252,7 +253,10 @@
     "recentAchievements": "Recent achievements",
     "latestReport": "Latest AI report",
     "noAchievements": "No achievements yet. Start by analyzing a project.",
-    "noReport": "No reports yet. Create a weekly report in the Reports section."
+    "noReport": "No reports yet. Create a weekly report in the Reports section.",
+    "connectTitle": "Connect GitHub",
+    "connectText": "Connect your GitHub account to import repositories and activity.",
+    "connectGithub": "Connect GitHub"
   },
   "projects": {
     "title": "My Projects",
@@ -267,7 +271,13 @@
     "empty": "No repositories yet.",
     "private": "Private",
     "public": "Public",
-    "syncDone": "Sync completed"
+    "syncDone": "Sync completed",
+    "syncing": "Syncing…",
+    "syncError": "Sync failed.",
+    "connectFirst": "Connect GitHub first.",
+    "rateLimited": "GitHub rate limit reached. Try again shortly.",
+    "demoNote": "GitHub sync is disabled in demo mode.",
+    "syncPartial": "Sync completed with some repository errors"
   },
   "activity": {
     "title": "Activity",
@@ -370,11 +380,14 @@
     "connected": "Connected",
     "notConnected": "Not connected",
     "connect": "Connect",
+    "reconnect": "Reconnect",
     "account": "Account",
     "signOut": "Sign out",
-    "deleteAccount": "Delete account",
-    "deleteConfirm": "Delete your account? This action cannot be undone.",
-    "saved": "Changes saved"
+    "deleteAccount": "Delete account data",
+    "deleteConfirm": "Delete all saved data? This cannot be undone. Your sign-in account remains.",
+    "saved": "Changes saved",
+    "saveError": "Could not save changes.",
+    "usernameTaken": "That username is already taken."
   },
   "public": {
     "projects": "Projects",

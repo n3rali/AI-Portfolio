@@ -1,8 +1,12 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import { safeInternalPath } from "@/lib/auth/safe-redirect";
 
-const bodySchema = z.object({ email: z.string().email() });
+const bodySchema = z.object({
+  email: z.string().email(),
+  next: z.string().optional(),
+});
 
 // Sends a Supabase magic-link email when Supabase is configured.
 export async function POST(request: Request) {
@@ -20,9 +24,12 @@ export async function POST(request: Request) {
 
   const supabase = await createClient();
   const origin = process.env.NEXT_PUBLIC_SITE_URL ?? new URL(request.url).origin;
+  const next = safeInternalPath(parsed.data.next);
   const { error } = await supabase.auth.signInWithOtp({
     email: parsed.data.email,
-    options: { emailRedirectTo: `${origin}/auth/callback?next=/dashboard` },
+    options: {
+      emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}`,
+    },
   });
 
   if (error) {

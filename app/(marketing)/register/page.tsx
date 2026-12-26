@@ -1,15 +1,18 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { redirect } from "next/navigation";
 import { Logo } from "@/components/brand/Logo";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import { AuthForm } from "@/components/auth/AuthForm";
 import { buttonClass } from "@/components/ui/Button";
+import { getSessionUser } from "@/lib/supabase/server";
 
 export const instant = false;
 
 export default async function RegisterPage() {
   const t = await getTranslations("auth");
   const common = await getTranslations("common");
+  if (await getSessionUser()) redirect("/dashboard");
 
   return (
     <div className="flex min-h-screen flex-col">

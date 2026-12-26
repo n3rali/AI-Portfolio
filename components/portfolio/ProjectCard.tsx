@@ -44,6 +44,7 @@ export function PortfolioProjectCard({ project }: { project: DemoPortfolioProjec
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [draft, setDraft] = useState({
     title: project.title,
     description: project.description,
@@ -131,12 +132,14 @@ export function PortfolioProjectCard({ project }: { project: DemoPortfolioProjec
                 />
               </label>
             ))}
+            {saveError && <p className="text-xs text-red-400">{saveError}</p>}
             <div className="flex justify-end gap-2">
               <Button
                 size="sm"
                 variant="ghost"
                 onClick={() => {
                   setEditing(false);
+                  setSaveError(null);
                   setDraft({
                     title: project.title,
                     description: project.description,
@@ -153,10 +156,15 @@ export function PortfolioProjectCard({ project }: { project: DemoPortfolioProjec
                 disabled={pending}
                 onClick={() =>
                   startTransition(async () => {
-                    await savePortfolioProject(project.id, {
+                    setSaveError(null);
+                    const res = await savePortfolioProject(project.id, {
                       ...draft,
                       title: draft.title || project.title,
                     });
+                    if (!res.ok) {
+                      setSaveError(common("error"));
+                      return;
+                    }
                     setEditing(false);
                   })
                 }
@@ -178,7 +186,14 @@ export function PortfolioProjectCard({ project }: { project: DemoPortfolioProjec
             />
             {t("preview")}
           </Button>
-          <Button size="sm" variant="secondary" onClick={() => setEditing((v) => !v)}>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => {
+              setSaveError(null);
+              setEditing((v) => !v);
+            }}
+          >
             <Pencil className="size-3.5" />
             {t("edit")}
           </Button>
@@ -192,7 +207,8 @@ export function PortfolioProjectCard({ project }: { project: DemoPortfolioProjec
             disabled={pending}
             onClick={() =>
               startTransition(async () => {
-                await togglePortfolioVisibility(project.id);
+                const res = await togglePortfolioVisibility(project.id);
+                if (!res.ok) setSaveError(common("error"));
               })
             }
             className="ml-auto"

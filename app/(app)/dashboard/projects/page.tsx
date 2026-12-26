@@ -4,7 +4,9 @@ import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { TrackToggle } from "@/components/projects/TrackToggle";
-import { getStateForUser } from "@/lib/demo/store";
+import { GithubConnectButton } from "@/components/github/GithubConnectButton";
+import { SyncGithubButton } from "@/components/github/SyncGithubButton";
+import { getStateForUser, isDemoMode } from "@/lib/demo/store";
 import type { Locale } from "@/lib/i18n/locale";
 
 export const instant = false;
@@ -12,13 +14,23 @@ export const instant = false;
 export default async function ProjectsPage() {
   const t = await getTranslations("projects");
   const locale = await getLocale();
-  const { repositories } = await getStateForUser();
+  const { repositories, profile } = await getStateForUser();
+  const demo = await isDemoMode();
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-text">{t("title")}</h1>
-        <p className="mt-1 text-sm text-muted">{t("subtitle")}</p>
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-text">{t("title")}</h1>
+          <p className="mt-1 text-sm text-muted">{t("subtitle")}</p>
+        </div>
+        {!demo && (
+          profile.githubConnected ? (
+            <SyncGithubButton label={t("sync")} />
+          ) : (
+            <GithubConnectButton label={t("connect")} />
+          )
+        )}
       </div>
 
       {repositories.length === 0 ? (

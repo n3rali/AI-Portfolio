@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { deleteDemoAccount, saveProfile } from "@/app/actions/settings";
 import { signOut } from "@/app/actions/auth";
+import { GithubConnectButton } from "@/components/github/GithubConnectButton";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
@@ -18,17 +19,35 @@ export type SettingsInitial = {
   githubConnected: boolean;
 };
 
-export function SettingsForm({ initial }: { initial: SettingsInitial }) {
+export function SettingsForm({
+  initial,
+  isDemo,
+}: {
+  initial: SettingsInitial;
+  isDemo: boolean;
+}) {
   const t = useTranslations("settings");
   const common = useTranslations("common");
+  const projectsT = useTranslations("projects");
   const [form, setForm] = useState(initial);
   const [saved, setSaved] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [pending, startTransition] = useTransition();
 
   const onSave = () =>
     startTransition(async () => {
-      await saveProfile(form);
+      setSaveError(null);
+      const res = await saveProfile(form);
+      if (!res.ok) {
+        setSaved(false);
+        setSaveError(
+          res.error === "username_taken"
+            ? t("usernameTaken")
+            : t("saveError"),
+        );
+        return;
+      }
       setSaved(true);
       setTimeout(() => setSaved(false), 1800);
     });
@@ -92,6 +111,7 @@ export function SettingsForm({ initial }: { initial: SettingsInitial }) {
             {common("save")}
           </Button>
           {saved && <span className="text-xs text-emerald-400">{t("saved")}</span>}
+          {saveError && <span className="text-xs text-red-400">{saveError}</span>}
         </div>
       </Card>
 
@@ -118,10 +138,27 @@ export function SettingsForm({ initial }: { initial: SettingsInitial }) {
           <span className="text-sm text-muted">
             {form.githubConnected ? t("connected") : t("notConnected")}
           </span>
-          <Button size="sm" variant="secondary" disabled>
-            {t("connect")}
-          </Button>
+          {form.githubConnected && !isDemo ? (
+            <GithubConnectButton
+              label={t("reconnect")}
+              nextPath="/settings"
+              variant="secondary"
+            />
+          ) : isDemo ? (
+            <Button size="sm" variant="secondary" disabled>
+              {t("connect")}
+            </Button>
+          ) : (
+            <GithubConnectButton
+              label={t("connect")}
+              nextPath="/settings"
+              variant="secondary"
+            />
+          )}
         </div>
+        {isDemo && (
+          <p className="mt-3 text-xs text-muted">{projectsT("demoNote")}</p>
+        )}
       </Card>
 
       <Card className="p-5">

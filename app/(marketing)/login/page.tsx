@@ -1,15 +1,25 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { redirect } from "next/navigation";
 import { Logo } from "@/components/brand/Logo";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import { AuthForm } from "@/components/auth/AuthForm";
 import { buttonClass } from "@/components/ui/Button";
+import { safeInternalPath } from "@/lib/auth/safe-redirect";
+import { getSessionUser } from "@/lib/supabase/server";
 
 export const instant = false;
 
-export default async function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string | string[] }>;
+}) {
   const t = await getTranslations("auth");
   const common = await getTranslations("common");
+  const { next } = await searchParams;
+  const nextPath = safeInternalPath(Array.isArray(next) ? next[0] : next);
+  if (await getSessionUser()) redirect(nextPath);
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -28,7 +38,7 @@ export default async function LoginPage() {
           <p className="mt-1.5 text-sm text-muted">{t("loginSubtitle")}</p>
 
           <div className="mt-7">
-            <AuthForm mode="login" />
+            <AuthForm mode="login" nextPath={nextPath} />
           </div>
 
           <p className="mt-6 text-center text-sm text-muted">

@@ -21,6 +21,7 @@ import { Logo } from "@/components/brand/Logo";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import { Badge } from "@/components/ui/Badge";
 import { cn } from "@/lib/utils";
+import { exitDemoMode } from "@/app/actions/demo";
 
 export type ShellLabels = {
   overview: string;
@@ -48,10 +49,14 @@ export function AppShell({
   children,
   labels,
   userInitials = "DF",
+  isDemo = true,
+  canExitDemo = false,
 }: {
   children: ReactNode;
   labels: ShellLabels;
   userInitials?: string;
+  isDemo?: boolean;
+  canExitDemo?: boolean;
 }) {
   const pathname = usePathname();
   const t = useTranslations("common");
@@ -143,9 +148,23 @@ export function AppShell({
             >
               <Menu className="size-4" />
             </button>
-            <Badge tone="warning" title="Demo mode">
-              {t("demoBadge")}
-            </Badge>
+            {isDemo && (
+              <>
+                <Badge tone="warning" title="Demo mode">
+                  {t("demoBadge")}
+                </Badge>
+                {canExitDemo && (
+                  <form action={exitDemoMode}>
+                    <button
+                      type="submit"
+                      className="text-xs text-muted underline-offset-4 transition-colors hover:text-text hover:underline"
+                    >
+                      {t("exitDemo")}
+                    </button>
+                  </form>
+                )}
+              </>
+            )}
           </div>
           <div className="flex items-center gap-2">
             <LanguageSwitcher />

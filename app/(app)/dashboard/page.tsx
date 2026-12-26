@@ -11,7 +11,8 @@ import { Card, CardBody, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { buttonClass } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { getStateForUser } from "@/lib/demo/store";
+import { getStateForUser, isDemoMode } from "@/lib/demo/store";
+import { GithubConnectButton } from "@/components/github/GithubConnectButton";
 import {
   contributionByRepo,
   monthlyActivity,
@@ -29,9 +30,11 @@ export default async function DashboardPage() {
   const reportsT = await getTranslations("reports");
   const locale = await getLocale();
   const state = await getStateForUser();
+  const demo = await isDemoMode();
+  const now = demo ? DEMO_NOW : new Date();
 
-  const weekly = weeklyActivity(state.commits, DEMO_NOW);
-  const monthly = monthlyActivity(state.commits, DEMO_NOW);
+  const weekly = weeklyActivity(state.commits, now);
+  const monthly = monthlyActivity(state.commits, now);
   const contributions = contributionByRepo(state);
   const skills = skillsFromState(state);
   const report = state.reports[0];
@@ -52,6 +55,18 @@ export default async function DashboardPage() {
           {insights("title")}
         </Link>
       </div>
+
+      {!demo && !state.profile.githubConnected && (
+        <Card className="p-5">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div>
+              <p className="text-sm font-medium text-text">{t("connectTitle")}</p>
+              <p className="mt-1 text-sm text-muted">{t("connectText")}</p>
+            </div>
+            <GithubConnectButton label={t("connectGithub")} />
+          </div>
+        </Card>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
@@ -120,7 +135,11 @@ export default async function DashboardPage() {
         <Card>
           <CardHeader>
             <CardTitle>{t("recentAchievements")}</CardTitle>
-            <Badge tone="accent">{state.reports[0]?.provider === "ai" ? "AI" : "Demo"}</Badge>
+            {report && (
+              <Badge tone="accent">
+                {report.provider === "ai" ? "AI" : "Demo"}
+              </Badge>
+            )}
           </CardHeader>
           <CardBody>
             {report && state.reports.length > 0 ? (

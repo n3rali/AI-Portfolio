@@ -10,9 +10,9 @@ export function weeklyActivity(
   const end = new Date(now);
   for (let i = 6; i >= 0; i--) {
     const d = new Date(end);
-    d.setDate(end.getDate() - i);
+    d.setUTCDate(end.getUTCDate() - i);
     days.push({
-      label: d.toDateString().slice(0, 3),
+      label: d.toUTCString().slice(0, 3),
       date: d.toISOString().slice(0, 10),
       count: 0,
     });
@@ -31,9 +31,9 @@ export function monthlyActivity(commits: { date: string }[], now = DEMO_NOW) {
   const end = new Date(now);
   for (let w = 5; w >= 0; w--) {
     const bucketEnd = new Date(end);
-    bucketEnd.setDate(end.getDate() - w * 7);
+    bucketEnd.setUTCDate(end.getUTCDate() - w * 7);
     const bucketStart = new Date(bucketEnd);
-    bucketStart.setDate(bucketEnd.getDate() - 6);
+    bucketStart.setUTCDate(bucketEnd.getUTCDate() - 6);
     const count = commits.filter((c) => {
       const d = new Date(c.date);
       return d >= bucketStart && d <= bucketEnd;

@@ -1,4 +1,7 @@
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { createDemoState } from "./dataset";
+import { DEMO_COOKIE, isDemoCookieValue } from "./cookie";
 import type { DemoState } from "./types";
 
 // In-memory demo store: changes are real but reset on server restart.
@@ -17,40 +20,38 @@ export function resetDemoState(): DemoState {
 }
 
 /**
- * Per-user state. Signed-in users (Supabase configured + session) get their own
- * isolated in-memory state seeded from the demo dataset; anonymous demo visitors
- * share the demo state. Without Supabase env there are no users, so everyone is demo.
+ * Demo mode is implicit when Supabase env is absent, and explicit (opt-in via
+ * cookie) when Supabase is configured. The explicit path keeps the labeled
+ * demo dataset reachable even when real auth is available.
+ */
+export async function isDemoMode(): Promise<boolean> {
+  const { hasSupabaseEnv } = await import("@/lib/supabase/config");
+  if (!hasSupabaseEnv()) return true;
+  const store = await cookies();
+  return isDemoCookieValue(store.get(DEMO_COOKIE)?.value);
+}
+
+/**
+ * App state for the current request. Explicit/implicit demo sessions use the
+ * shared in-memory dataset; signed-in users get their persisted Supabase data.
  */
 export async function getStateForUser(): Promise<DemoState> {
+  if (await isDemoMode()) return getDemoState();
+
   const { getSessionUser } = await import("@/lib/supabase/server");
   const user = await getSessionUser();
-  if (!user) return getDemoState();
+  if (!user) redirect("/login");
 
-  const byUser = globalStore as unknown as {
-    __devfolioUsers?: Record<string, DemoState>;
-  };
-  byUser.__devfolioUsers ??= {};
-  if (!byUser.__devfolioUsers[user.id]) {
-    const seed = createDemoState();
-    seed.profile.fullName =
-      (user.user_metadata?.full_name as string | undefined) ?? seed.profile.fullName;
-    seed.profile.username =
-      (user.user_metadata?.user_name as string | undefined) ?? user.id.slice(0, 12);
-    seed.profile.avatarUrl =
-      (user.user_metadata?.avatar_url as string | undefined) ?? "";
-    byUser.__devfolioUsers[user.id] = seed;
-  }
-  return byUser.__devfolioUsers[user.id];
+  const { loadUserState } = await import("@/lib/data/user-state");
+  return loadUserState(user);
 }
 
 export async function resetStateForUser(): Promise<DemoState> {
+  if (await isDemoMode()) return resetDemoState();
+
   const { getSessionUser } = await import("@/lib/supabase/server");
   const user = await getSessionUser();
-  if (!user) return resetDemoState();
-  const byUser = globalStore as unknown as {
-    __devfolioUsers?: Record<string, DemoState>;
-  };
-  byUser.__devfolioUsers ??= {};
-  byUser.__devfolioUsers[user.id] = createDemoState();
-  return byUser.__devfolioUsers[user.id];
+  if (!user) redirect("/login");
+  const { loadUserState } = await import("@/lib/data/user-state");
+  return loadUserState(user);
 }

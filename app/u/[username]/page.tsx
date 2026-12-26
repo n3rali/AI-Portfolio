@@ -5,7 +5,7 @@ import { ExternalLink, FolderGit2, Globe } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import { Badge } from "@/components/ui/Badge";
-import { getStateForUser } from "@/lib/demo/store";
+import { getPublicProfile } from "@/lib/data/public-profile";
 
 export const instant = false;
 
@@ -15,14 +15,12 @@ export default async function PublicProfilePage({
   params: Promise<{ username: string }>;
 }) {
   const { username } = await params;
-  const state = await getStateForUser();
+  const data = await getPublicProfile(username);
 
-  if (username !== state.profile.username) {
-    notFound();
-  }
+  if (!data) notFound();
 
   const t = await getTranslations("public");
-  const p = state.profile;
+  const p = data.profile;
 
   if (!p.publicVisible) {
     const tu = await getTranslations("portfolio");
@@ -38,7 +36,7 @@ export default async function PublicProfilePage({
     );
   }
 
-  const publicProjects = state.portfolio.filter((x) => x.isPublic);
+  const publicProjects = data.projects.filter((x) => x.isPublic);
 
   return (
     <div className="min-h-screen">

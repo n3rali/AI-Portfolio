@@ -1,12 +1,13 @@
 import { getTranslations } from "next-intl/server";
 import { SettingsForm } from "@/components/settings/SettingsForm";
-import { getStateForUser } from "@/lib/demo/store";
+import { getStateForUser, isDemoMode } from "@/lib/demo/store";
 
 export const instant = false;
 
 export default async function SettingsPage() {
   const t = await getTranslations("settings");
   const { profile } = await getStateForUser();
+  const demo = await isDemoMode();
 
   return (
     <div className="space-y-6">
@@ -23,6 +24,7 @@ export default async function SettingsPage() {
           notifications: profile.notifications,
           githubConnected: profile.githubConnected,
         }}
+        isDemo={demo}
       />
     </div>
   );

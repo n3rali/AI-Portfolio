@@ -1,14 +1,20 @@
 "use client";
 
-import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { Sparkles } from "lucide-react";
 import { getGithubOAuthUrl } from "@/app/actions/auth";
+import { enterDemoMode } from "@/app/actions/demo";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 
-export function AuthForm({ mode }: { mode: "login" | "register" }) {
+export function AuthForm({
+  mode,
+  nextPath = "/dashboard",
+}: {
+  mode: "login" | "register";
+  nextPath?: string;
+}) {
   const t = useTranslations("auth");
   void mode;
   const [email, setEmail] = useState("");
@@ -19,7 +25,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
 
   const onOAuth = () =>
     startTransition(async () => {
-      const res = await getGithubOAuthUrl("/dashboard");
+      const res = await getGithubOAuthUrl(nextPath);
       if (res.url) {
         window.location.href = res.url;
       } else if (res.error === "oauth_unavailable") {
@@ -39,7 +45,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       const res = await fetch("/api/auth/magic-link", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, next: nextPath }),
       });
       setStatus(res.ok ? t("magicSent") : t("oauthError"));
     });
@@ -81,13 +87,16 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         <span className="h-px flex-1 bg-border" />
       </div>
 
-      <Link
-        href="/dashboard"
-        className="flex h-10 w-full items-center justify-center gap-2 rounded-[10px] border border-accent/30 bg-accent/10 text-sm font-medium text-accent transition-colors hover:bg-accent/15"
-      >
-        <Sparkles className="size-4" />
-        {t("demo")}
-      </Link>
+      <form action={enterDemoMode}>
+        <input type="hidden" name="next" value={nextPath} />
+        <button
+          type="submit"
+          className="flex h-10 w-full items-center justify-center gap-2 rounded-[10px] border border-accent/30 bg-accent/10 text-sm font-medium text-accent transition-colors hover:bg-accent/15"
+        >
+          <Sparkles className="size-4" />
+          {t("demo")}
+        </button>
+      </form>
     </div>
   );
 }

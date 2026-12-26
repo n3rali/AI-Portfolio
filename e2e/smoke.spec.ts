@@ -1,8 +1,14 @@
 import { expect, test } from "@playwright/test";
 
-// With Supabase env present the app is gated by real auth (see e2e/auth.spec.ts);
-// protected app pages are covered through the signed-in path only when demo mode runs.
 const supabaseConfigured = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL);
+
+// Demo mode is explicit when Supabase env is present and implicit otherwise, so
+// these checks run in both configurations. Real-auth redirects live in auth.spec.ts.
+async function enterDemo(page: import("@playwright/test").Page) {
+  await page.goto("/login");
+  await page.getByRole("button", { name: /демо|demo/i }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+}
 
 test("landing renders and navigates", async ({ page }) => {
   await page.goto("/");
@@ -32,13 +38,9 @@ test("public profile route responds", async ({ page }) => {
   await expect(page.locator("h1")).toBeVisible();
 });
 
-test.describe("demo mode (no Supabase env)", () => {
-  test.skip(supabaseConfigured, "Supabase configured — demo app routes are behind auth");
-
+test.describe("demo mode", () => {
   test("demo login reaches dashboard and app pages render", async ({ page }) => {
-    await page.goto("/login");
-    await page.getByRole("link", { name: /демо|demo/i }).click();
-    await expect(page).toHaveURL(/\/dashboard$/);
+    await enterDemo(page);
     await expect(page.locator("h1").first()).toBeVisible();
     await expect(page.getByText(/демо деректер|demo data/i)).toBeVisible();
 
@@ -56,9 +58,8 @@ test.describe("demo mode (no Supabase env)", () => {
     }
   });
 
-  test.skip(supabaseConfigured, "Supabase configured — demo app routes are behind auth");
-
   test("public profile visibility toggle works", async ({ page }) => {
+    await enterDemo(page);
     await page.goto("/u/demo");
     await expect(page.locator("h1")).toContainText("Aruzhan Dem");
 
@@ -75,5 +76,22 @@ test.describe("demo mode (no Supabase env)", () => {
     await page.getByRole("switch", { name: "publicVisible" }).click();
     await page.getByRole("button", { name: "Сақтау" }).click();
     await page.waitForTimeout(500);
+  });
+});
+
+test.describe("explicit demo exit", () => {
+  test.skip(!supabaseConfigured, "exit button only appears with Supabase env");
+
+  test("clearing the demo cookie returns an anonymous visitor to login", async ({
+    page,
+  }) => {
+    await enterDemo(page);
+    await expect(page.getByText(/демо деректер|demo data/i)).toBeVisible();
+    await page
+      .getByRole("button", {
+        name: /демо режимнен шығу|exit demo mode|выйти из демо-режима/i,
+      })
+      .click();
+    await expect(page).toHaveURL(/\/login$/);
   });
 });

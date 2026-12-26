@@ -20,7 +20,11 @@ export function TrackToggle({
       size="sm"
       variant={tracked ? "secondary" : "primary"}
       disabled={pending}
-      onClick={() => startTransition(() => toggleTracked(repoId))}
+      onClick={() =>
+        startTransition(async () => {
+          await toggleTracked(repoId);
+        })
+      }
     >
       {label}
     </Button>

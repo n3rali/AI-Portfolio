@@ -1,7 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { FileText } from "lucide-react";
 import { ResumeEditor } from "@/components/resume/ResumeEditor";
-import { EmptyState } from "@/components/ui/EmptyState";
 import { getStateForUser } from "@/lib/demo/store";
 
 export const instant = false;
@@ -17,11 +15,7 @@ export default async function ResumePage() {
         <p className="mt-1 text-sm text-muted">{t("subtitle")}</p>
       </div>
 
-      {!resume.summary ? (
-        <EmptyState title={t("empty")} icon={<FileText className="size-6" />} />
-      ) : (
-        <ResumeEditor initial={resume} />
-      )}
+      <ResumeEditor initial={resume} />
     </div>
   );
 }
