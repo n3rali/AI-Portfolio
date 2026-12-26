@@ -19,7 +19,7 @@ export function Footer() {
           <Link href="/login" className="hover:text-text">{nav("signIn")}</Link>
         </nav>
         <p className="text-xs text-muted">
-          © {new Date().getFullYear()} Devfolio. {t("rights")}
+          © Devfolio. {t("rights")}
         </p>
       </div>
     </footer>
