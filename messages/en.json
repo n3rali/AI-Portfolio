@@ -24,59 +24,38 @@
   "nav": {
     "features": "Features",
     "howItWorks": "How it works",
-    "pricing": "Pricing",
     "faq": "FAQ",
     "signIn": "Sign in",
     "getStarted": "Get Started"
   },
   "hero": {
-    "title": "Your Work Deserves to Be Seen.",
-    "subtitle": "Turn your everyday coding activity into measurable progress, professional achievements, and a portfolio that speaks for itself.",
+    "title": "Turn your commits into a portfolio and a résumé",
+    "subtitle": "Connect GitHub and pick the repositories that matter. Devfolio reads your commit history and writes project summaries, weekly progress reports, and résumé bullets you can edit and share.",
     "primary": "Get Started",
-    "secondary": "Explore Features"
-  },
-  "preview": {
-    "label": "Product preview",
-    "week": "Weekly progress",
-    "activity": "Recent activity",
-    "projects": "Projects",
-    "achievement": "AI achievement",
-    "portfolio": "Portfolio preview",
-    "commits": "commits",
-    "activeRepos": "active repositories",
-    "achievementText": "Implemented JWT-based authentication and improved API security through token validation.",
-    "portfolioText": "Full-stack developer · React, Next.js, PostgreSQL",
-    "aiInterpretation": "AI interpretation"
-  },
-  "problem": {
-    "title": "Good work goes unnoticed",
-    "subtitle": "Everyday effort dissolves into GitHub commits while the portfolio and resume wait.",
-    "items": [
+    "secondary": "See how it works",
+    "commitLabel": "Your commit",
+    "bulletLabel": "Résumé bullet",
+    "examples": [
       {
-        "title": "Forgotten achievements",
-        "text": "Work done over a week fades within a month."
+        "repo": "taskflow",
+        "commit": "Add JWT authentication",
+        "bullet": "Implemented JWT-based authentication and improved API security through token validation.",
+        "mark": "JWT-based authentication"
       },
       {
-        "title": "Scattered history",
-        "text": "Projects, commits, and achievements live in different places."
+        "repo": "studytracker",
+        "commit": "Fix database sync",
+        "bullet": "Fixed database synchronization issues so study sessions stay consistent across devices.",
+        "mark": "database synchronization"
       },
       {
-        "title": "Empty resume",
-        "text": "Describing real experience in professional language is hard."
-      },
-      {
-        "title": "Invisible progress",
-        "text": "You never notice how far you have come."
-      },
-      {
-        "title": "Time-consuming portfolio",
-        "text": "Building a portfolio by hand is slow and tedious."
+        "repo": "campus-notes",
+        "commit": "Improve API error handling",
+        "bullet": "Reworked API error handling and status codes, making failures clear to the client.",
+        "mark": "API error handling"
       }
-    ]
-  },
-  "solution": {
-    "title": "One platform for every achievement",
-    "text": "Devfolio connects to GitHub, analyzes your activity, and turns it into portfolio cases, weekly reports, and resume bullets. You keep writing code — Devfolio documents the rest."
+    ],
+    "weekly": "Weekly reports, written for you"
   },
   "features": {
     "title": "Core features",
@@ -128,48 +107,6 @@
       }
     ]
   },
-  "pricing": {
-    "title": "Pricing",
-    "note": "Prices are placeholders and easy to change. Real payments are not enabled yet.",
-    "perMonth": "/ mo",
-    "plans": [
-      {
-        "name": "Free",
-        "price": "$0",
-        "features": [
-          "Up to 2 projects",
-          "Basic progress tracking",
-          "Basic portfolio",
-          "Weekly summaries"
-        ],
-        "cta": "Start free"
-      },
-      {
-        "name": "Pro",
-        "price": "$19",
-        "features": [
-          "Unlimited projects",
-          "Advanced AI analysis",
-          "Detailed analytics",
-          "Resume-ready descriptions",
-          "Portfolio customization"
-        ],
-        "cta": "Choose Pro"
-      },
-      {
-        "name": "Premium",
-        "price": "$49",
-        "features": [
-          "Everything in Pro",
-          "PDF resume export",
-          "Job-description adaptation",
-          "Advanced integrations",
-          "Custom portfolio domain"
-        ],
-        "cta": "Choose Premium"
-      }
-    ]
-  },
   "faq": {
     "title": "Frequently asked questions",
     "items": [
@@ -201,13 +138,6 @@
   },
   "footer": {
     "product": "Product",
-    "company": "Company",
-    "legal": "Legal",
-    "about": "About",
-    "careers": "Careers",
-    "blog": "Blog",
-    "privacy": "Privacy",
-    "terms": "Terms",
     "rights": "All rights reserved."
   },
   "auth": {
@@ -422,6 +352,7 @@
     "projects": "Projects",
     "viewGithub": "Open on GitHub",
     "liveDemo": "Live demo",
-    "poweredBy": "Powered by Devfolio"
+    "poweredBy": "Powered by Devfolio",
+    "empty": "No public projects yet."
   }
 }

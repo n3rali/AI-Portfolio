@@ -6,9 +6,9 @@ type Size = "sm" | "md" | "lg";
 
 export const buttonStyles: Record<Variant, string> = {
   primary:
-    "bg-accent text-white hover:bg-accent/90 active:bg-accent/80 shadow-[0_0_0_1px_rgba(139,92,246,0.4)]",
+    "bg-accent text-accent-ink hover:bg-accent/90 active:bg-accent/80",
   secondary:
-    "bg-card text-text border border-border hover:border-accent/50 hover:bg-surface",
+    "bg-card text-text border border-border hover:border-muted/60 hover:bg-surface",
   ghost: "text-muted hover:text-text hover:bg-card",
   danger: "text-red-400 border border-red-400/30 hover:bg-red-400/10",
 };

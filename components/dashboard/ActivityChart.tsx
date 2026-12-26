@@ -1,5 +1,6 @@
 "use client";
 
+import { pieColors } from "@/lib/chart-colors";
 import {
   Area,
   AreaChart,
@@ -16,15 +17,15 @@ import {
 } from "recharts";
 
 const tooltipStyle = {
-  background: "#18181b",
+  background: "#18222f",
   border: "1px solid #27272a",
   borderRadius: 10,
   fontSize: 12,
-  color: "#fafafa",
+  color: "#edf1f7",
 };
 
-const accent = "#8b5cf6";
-const accent2 = "#6366f1";
+const accent = "#f0b43c";
+const accent2 = "#8db4d9";
 
 export function ActivityAreaChart({
   data,
@@ -41,10 +42,10 @@ export function ActivityAreaChart({
             <stop offset="100%" stopColor={accent} stopOpacity={0} />
           </linearGradient>
         </defs>
-        <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
-        <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#a1a1aa" }} axisLine={false} tickLine={false} />
-        <YAxis tick={{ fontSize: 11, fill: "#a1a1aa" }} axisLine={false} tickLine={false} allowDecimals={false} />
-        <Tooltip contentStyle={tooltipStyle} cursor={{ stroke: "#27272a" }} />
+        <CartesianGrid strokeDasharray="3 3" stroke="#263247" vertical={false} />
+        <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#9aa7ba" }} axisLine={false} tickLine={false} />
+        <YAxis tick={{ fontSize: 11, fill: "#9aa7ba" }} axisLine={false} tickLine={false} allowDecimals={false} />
+        <Tooltip contentStyle={tooltipStyle} cursor={{ stroke: "#263247" }} />
         <Area
           type="monotone"
           dataKey="count"
@@ -67,10 +68,10 @@ export function ActivityBarChart({
     <div className="h-[220px] w-full">
       <ResponsiveContainer width="100%" height="100%">
       <BarChart data={data} margin={{ top: 8, right: 4, left: -20, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
-        <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#a1a1aa" }} axisLine={false} tickLine={false} />
-        <YAxis tick={{ fontSize: 11, fill: "#a1a1aa" }} axisLine={false} tickLine={false} allowDecimals={false} />
-        <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "rgba(139,92,246,0.08)" }} />
+        <CartesianGrid strokeDasharray="3 3" stroke="#263247" vertical={false} />
+        <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#9aa7ba" }} axisLine={false} tickLine={false} />
+        <YAxis tick={{ fontSize: 11, fill: "#9aa7ba" }} axisLine={false} tickLine={false} allowDecimals={false} />
+        <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "rgba(240,180,60,0.08)" }} />
         <Bar dataKey="count" radius={[4, 4, 0, 0]} fill={accent2} />
       </BarChart>
     </ResponsiveContainer>
@@ -78,7 +79,6 @@ export function ActivityBarChart({
   );
 }
 
-const pieColors = ["#8b5cf6", "#6366f1", "#a78bfa", "#22d3ee", "#34d399", "#fbbf24"];
 
 export function ContributionPieChart({
   data,

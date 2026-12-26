@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { ExternalLink, FolderGit2, Globe } from "lucide-react";
+import { ExternalLink, Globe } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
-import { Badge } from "@/components/ui/Badge";
 import { getPublicProfile } from "@/lib/data/public-profile";
 
 export const instant = false;
@@ -37,11 +36,17 @@ export default async function PublicProfilePage({
   }
 
   const publicProjects = data.projects.filter((x) => x.isPublic);
+  const initials = p.fullName
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
 
   return (
     <div className="min-h-screen">
       <header className="border-b border-border">
-        <div className="mx-auto flex h-16 max-w-[1000px] items-center justify-between px-5">
+        <div className="mx-auto flex h-16 max-w-[960px] items-center justify-between px-5">
           <Link href="/" aria-label="Devfolio home">
             <Logo />
           </Link>
@@ -49,85 +54,87 @@ export default async function PublicProfilePage({
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1000px] px-5 py-12 md:py-16">
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <div className="flex items-center gap-4">
-              {p.avatarUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={p.avatarUrl}
-                  alt={p.fullName}
-                  className="size-16 rounded-full object-cover"
-                />
-              ) : (
-                <span className="inline-flex size-16 items-center justify-center rounded-full border border-border bg-card font-mono text-lg text-text">
-                  {p.fullName
-                    .split(" ")
-                    .map((s) => s[0])
-                    .join("")
-                    .slice(0, 2)}
-                </span>
-              )}
-              <div>
-                <h1 className="text-2xl font-semibold tracking-tight text-text">
-                  {p.fullName}
-                </h1>
-                <p className="mt-0.5 text-sm text-muted">{p.headline}</p>
-                <p className="mt-0.5 font-mono text-xs text-muted">@{p.username}</p>
-              </div>
-            </div>
-            <p className="mt-5 max-w-xl text-sm leading-relaxed text-muted">{p.bio}</p>
+      <main className="mx-auto max-w-[960px] px-5 py-14 md:py-20">
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+          {p.avatarUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={p.avatarUrl} alt={p.fullName} className="size-20 rounded-full object-cover" />
+          ) : (
+            <span className="inline-flex size-20 shrink-0 items-center justify-center rounded-full bg-accent font-display text-xl font-semibold text-accent-ink">
+              {initials}
+            </span>
+          )}
+          <div className="min-w-0">
+            <h1 className="text-3xl font-semibold text-text [overflow-wrap:anywhere] md:text-4xl">
+              {p.fullName}
+            </h1>
+            <p className="mt-2 text-base text-muted">
+              {p.headline}
+              {p.headline && " — "}
+              <span className="font-mono text-sm">@{p.username}</span>
+            </p>
           </div>
         </div>
+        {p.bio && (
+          <p className="mt-8 max-w-[62ch] text-lg leading-relaxed text-text/90">{p.bio}</p>
+        )}
 
-        <section className="mt-12">
-          <h2 className="text-sm font-medium text-muted">{t("projects")}</h2>
+        <section className="mt-16">
+          <h2 className="border-b border-border pb-3 font-display text-lg font-semibold text-text">
+            {t("projects")}
+          </h2>
           {publicProjects.length === 0 ? (
-            <p className="mt-4 text-sm text-muted">—</p>
+            <p className="mt-6 text-sm text-muted">{t("empty")}</p>
           ) : (
-            <div className="mt-4 grid gap-4 md:grid-cols-2">
+            <div>
               {publicProjects.map((pr) => (
                 <article
                   key={pr.id}
-                  className="flex flex-col rounded-card border border-border bg-card p-5"
+                  className="grid gap-4 border-b border-border py-10 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-10"
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <h3 className="text-base font-medium text-text">{pr.title}</h3>
-                    <FolderGit2 className="size-4 shrink-0 text-muted" />
-                  </div>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">
-                    {pr.description}
-                  </p>
-                  <div className="mt-4 flex flex-wrap gap-1.5">
-                    {pr.technologies.map((tech) => (
-                      <Badge key={tech} tone="muted">
-                        {tech}
-                      </Badge>
-                    ))}
-                  </div>
-                  <div className="mt-5 flex flex-wrap gap-3 border-t border-border pt-4 text-xs">
-                    {pr.githubUrl && (
-                      <a
-                        href={pr.githubUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-muted hover:text-text"
-                      >
-                        {t("viewGithub")}
-                        <ExternalLink className="size-3" />
-                      </a>
+                  <div>
+                    <h3 className="font-display text-xl font-semibold text-text">{pr.title}</h3>
+                    {pr.technologies.length > 0 && (
+                      <p className="mt-3 text-sm leading-relaxed text-muted">
+                        {pr.technologies.join(", ")}
+                      </p>
                     )}
-                    {pr.demoUrl && (
-                      <a
-                        href={pr.demoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-muted hover:text-text"
-                      >
-                        {t("liveDemo")}
-                        <ExternalLink className="size-3" />
-                      </a>
+                    <div className="mt-4 flex flex-wrap gap-4 text-sm">
+                      {pr.githubUrl && (
+                        <a
+                          href={pr.githubUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-accent hover:underline"
+                        >
+                          {t("viewGithub")}
+                          <ExternalLink className="size-3.5" aria-hidden="true" />
+                        </a>
+                      )}
+                      {pr.demoUrl && (
+                        <a
+                          href={pr.demoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-accent hover:underline"
+                        >
+                          {t("liveDemo")}
+                          <ExternalLink className="size-3.5" aria-hidden="true" />
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                  <div>
+                    <p className="max-w-[62ch] text-base leading-relaxed text-text/90">{pr.description}</p>
+                    {pr.achievements.length > 0 && (
+                      <ul className="mt-5 space-y-2.5">
+                        {pr.achievements.map((a) => (
+                          <li key={a} className="flex gap-3 text-[15px] leading-relaxed text-muted">
+                            <span className="mt-[0.6em] h-[3px] w-3 shrink-0 bg-accent" aria-hidden="true" />
+                            {a}
+                          </li>
+                        ))}
+                      </ul>
                     )}
                   </div>
                 </article>
@@ -138,7 +145,9 @@ export default async function PublicProfilePage({
       </main>
 
       <footer className="border-t border-border py-8 text-center text-xs text-muted">
-        {t("poweredBy")}
+        <Link href="/" className="hover:text-text">
+          {t("poweredBy")}
+        </Link>
       </footer>
     </div>
   );

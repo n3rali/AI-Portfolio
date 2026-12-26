@@ -7,6 +7,7 @@ import {
   ActivityBarChart,
   ContributionPieChart,
 } from "@/components/dashboard/ActivityChart";
+import { pieColors } from "@/lib/chart-colors";
 import { Card, CardBody, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { buttonClass } from "@/components/ui/Button";
@@ -123,7 +124,7 @@ export default async function DashboardPage() {
                 <li key={c.name} className="flex items-center gap-1.5 text-xs text-muted">
                   <span
                     className="size-2 rounded-full"
-                    style={{ background: ["#8b5cf6", "#6366f1", "#a78bfa", "#22d3ee"][i % 4] }}
+                    style={{ background: pieColors[i % pieColors.length] }}
                   />
                   {c.name}
                 </li>

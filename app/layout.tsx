@@ -1,17 +1,23 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Geologica, IBM_Plex_Mono, Unbounded } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin", "cyrillic"],
+const geologica = Geologica({
+  subsets: ["latin", "cyrillic", "cyrillic-ext"],
+  variable: "--font-geologica",
 });
 
-const jetbrains = JetBrains_Mono({
-  variable: "--font-jetbrains",
-  subsets: ["latin", "cyrillic"],
+const unbounded = Unbounded({
+  subsets: ["latin", "cyrillic", "cyrillic-ext"],
+  variable: "--font-unbounded",
+});
+
+const plexMono = IBM_Plex_Mono({
+  subsets: ["latin", "cyrillic", "cyrillic-ext"],
+  weight: ["400", "500"],
+  variable: "--font-plex-mono",
 });
 
 export const metadata: Metadata = {
@@ -32,7 +38,7 @@ export default async function RootLayout({
     <html
       lang={locale}
       data-theme="dark"
-      className={`${inter.variable} ${jetbrains.variable} h-full antialiased`}
+      className={`${geologica.variable} ${unbounded.variable} ${plexMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         <NextIntlClientProvider locale={locale} messages={messages}>

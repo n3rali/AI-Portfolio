@@ -1,24 +1,29 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #09090b;
-  --surface: #111114;
-  --card: #18181b;
-  --border: #27272a;
-  --accent: #8b5cf6;
-  --accent-2: #6366f1;
-  --text: #fafafa;
-  --muted: #a1a1aa;
-  --radius: 12px;
+  /* Ink-navy paper with a highlighter accent: marking the work that matters. */
+  --bg: #0f1622;
+  --surface: #131c2a;
+  --card: #18222f;
+  --border: #263247;
+  --accent: #f0b43c;
+  --accent-ink: #1c1405;
+  --accent-2: #8db4d9;
+  --text: #edf1f7;
+  --muted: #9aa7ba;
+  --radius: 10px;
 }
 
 [data-theme="light"] {
-  --bg: #fafafa;
-  --surface: #f4f4f5;
+  --bg: #f5f6f8;
+  --surface: #eceff4;
   --card: #ffffff;
-  --border: #e4e4e7;
-  --text: #18181b;
-  --muted: #52525b;
+  --border: #d9dfe8;
+  --accent: #b37a0c;
+  --accent-ink: #ffffff;
+  --accent-2: #3f6f9f;
+  --text: #142032;
+  --muted: #55627a;
 }
 
 @theme inline {
@@ -28,10 +33,12 @@
   --color-border: var(--border);
   --color-accent: var(--accent);
   --color-accent-2: var(--accent-2);
+  --color-accent-ink: var(--accent-ink);
   --color-text: var(--text);
   --color-muted: var(--muted);
-  --font-sans: var(--font-inter);
-  --font-mono: var(--font-jetbrains);
+  --font-sans: var(--font-geologica);
+  --font-display: var(--font-unbounded);
+  --font-mono: var(--font-plex-mono);
   --radius-card: var(--radius);
 }
 
@@ -48,7 +55,28 @@ body {
 
 ::selection {
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-ink);
+}
+
+h1 {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  letter-spacing: -0.02em;
+}
+
+/* Highlighter stroke across the lower part of the line; sweeps in once on load. */
+.highlight {
+  color: inherit;
+  background: linear-gradient(transparent 55%, color-mix(in srgb, var(--accent) 38%, transparent) 55%)
+    no-repeat left / 100% 100%;
+  animation: highlight-sweep 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+@keyframes highlight-sweep {
+  from {
+    background-size: 0% 100%;
+  }
 }
 
 :focus-visible {
@@ -61,6 +89,7 @@ body {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
   }
 }

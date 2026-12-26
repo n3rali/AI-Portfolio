@@ -13,19 +13,19 @@ async function enterDemo(page: import("@playwright/test").Page) {
 test("landing renders and navigates", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "Your Work Deserves to Be Seen",
+    "Коммиттеріңізді портфолио мен түйіндемеге айналдырыңыз",
   );
   await expect(page.locator("#features")).toBeVisible();
-  await expect(page.locator("#pricing")).toBeVisible();
+  await expect(page.locator("#how-it-works")).toBeVisible();
 });
 
 test("language switch changes interface", async ({ page }) => {
   await page.goto("/");
   await page.waitForLoadState("networkidle");
   await page.locator("select").first().selectOption("en");
-  await expect(page.locator("h1")).toContainText("Your Work Deserves to Be Seen");
+  await expect(page.locator("h1")).toContainText("Turn your commits into a portfolio");
   await page.locator("select").first().selectOption("ru");
-  await expect(page.getByText("Начать").first()).toBeVisible();
+  await expect(page.locator("h1")).toContainText("Превратите коммиты в портфолио");
 });
 
 test("login renders", async ({ page }) => {

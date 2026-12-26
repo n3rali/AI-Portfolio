@@ -45,13 +45,13 @@ export function Logo({ className, withWordmark = true }: LogoProps) {
         />
       )}
       {missing && withWordmark && (
-        <span className="text-[15px] font-semibold tracking-tight text-text">
-          DEVFOLIO
+        <span className="font-display text-[15px] font-semibold tracking-tight text-text">
+          devfolio<span className="text-accent">.</span>
         </span>
       )}
       {missing && !withWordmark && (
-        <span className="font-mono text-sm font-semibold tracking-tight text-text">
-          DF
+        <span className="font-display text-sm font-semibold tracking-tight text-text">
+          df<span className="text-accent">.</span>
         </span>
       )}
     </span>
