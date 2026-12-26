@@ -13,10 +13,10 @@ AI-powered developer progress tracking & portfolio platform. Devfolio connects t
 - **AI insights** — provider-agnostic structured analysis (summary, objectives, technologies, features, contributions, milestones, achievements, resume bullets, skills).
 - **Weekly reports** — activity totals, commits, features, fixes, AI summary, achievements, motivation; neutral "Rest / Study Break" when there is no activity.
 - **Portfolio** — project cards generated from analyzed projects, inline editing, Markdown copy, public/private visibility, public profile at `/u/[username]`.
-- **Resume** — generator, editable summary/experience/bullets/skills, copy, print-to-PDF, adaptation to a job description.
+- **Resume** — Harvard-style one-page template with contact, education, experience, projects and skills. AI generates the summary/projects/skills from GitHub evidence; everything is editable, copyable, job-description adaptable, and printable to PDF at `/resume/print`.
 - **Settings** — profile, username, avatar, visibility, notifications, GitHub status, account actions.
 - **i18n** — `next-intl` with `messages/kk.json`, `messages/en.json`, `messages/ru.json`; default `kk`; selection persisted in a cookie.
-- **Demo mode** — `lib/demo/*` holds a clearly labeled sample dataset (3 repositories in different languages, commits, PRs, analysis, report, portfolio, resume). Demo actions mutate an in-memory store and reset on server restart. When Supabase is configured, demo mode is entered explicitly with the **Enter demo mode** button and left with **Exit demo mode**; without Supabase it is the default. Signed-in users are redirected away from the login page.
+- **Demo mode** — `lib/demo/*` holds a clearly labeled sample dataset (3 repositories in different languages, commits, PRs, analysis, report, portfolio, resume). Demo actions persist in `public.demo_state` when Supabase is configured (so the demo stays consistent across serverless instances); without Supabase they use an in-memory store. Demo mode is entered explicitly with **Enter demo mode** and left with **Exit demo mode**; signed-in users are redirected away from the login page.
 
 ## Tech stack
 
@@ -33,6 +33,7 @@ app/
   (app)/layout.tsx                 sidebar shell + demo badge
   (app)/dashboard/*                overview, projects, activity, insights, reports
   (app)/portfolio, resume, settings
+  resume/print/page.tsx            standalone print/PDF view
   u/[username]/page.tsx            public profile
   actions/*                        server actions (persist for real accounts, mutate demo store in demo mode)
 components/
@@ -40,6 +41,7 @@ components/
   layout/{LandingNav, Footer, AppShell}
   landing/*, dashboard/*, portfolio/*, resume/*, insights/*, reports/*, settings/*, projects/*
   github/*                         GitHub connect + sync buttons
+  resume/HarvardResume.tsx         Harvard-style resume layout
   ui/*                             Button, Card, Badge, Input, EmptyState, Skeleton
 lib/
   i18n/locale.ts                   locales, cookie name, names
@@ -48,6 +50,7 @@ lib/
   demo/{dataset,store,queries,types}.ts
   demo/cookie.ts                   explicit demo-session cookie
   data/{mappers,user-state,public-profile}.ts   Supabase row mapping + reads
+  resume/{model,evidence,text}.ts               structured resume model + AI evidence
   github/{client,sync,account,token}.ts         OAuth token storage + incremental sync
   ai/{provider,demo,openai,schemas}.ts
   utils.ts
@@ -58,6 +61,10 @@ supabase/migrations/0002_auth_grants_and_bootstrap.sql
                                   authenticated grants + profile trigger
 supabase/migrations/0003_robust_profile_bootstrap.sql
                                   collision-safe trigger + public view guard
+supabase/migrations/0004_persistent_demo_state.sql
+                                  persistent shared demo store
+supabase/migrations/0005_resume_structured_payload.sql
+                                  structured resume payload column
 tests/*.test.ts                    Vitest unit tests
 middleware.ts                      Supabase session refresh + route protection
 ```
@@ -88,8 +95,8 @@ See `.env.example`:
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL (enables auth + session protection) |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon key |
 | `AI_API_KEY` | OpenAI-compatible key; empty → deterministic demo provider |
-| `AI_BASE_URL` | Default `https://api.openai.com/v1` |
-| `AI_MODEL` | Default `gpt-4o-mini` |
+| `AI_BASE_URL` | OpenAI-compatible endpoint; `.env.example` and Vercel use `https://api.deepseek.com` |
+| `AI_MODEL` | Model name; `.env.example` and Vercel use `deepseek-chat` |
 | `NEXT_PUBLIC_SITE_URL` | Public site URL |
 | `TOKEN_ENCRYPTION_KEY` | 32-byte base64 key for AES-256-GCM encryption of stored GitHub tokens. Required in production; in development, a missing key logs a warning and stores tokens unencrypted. |
 
@@ -99,14 +106,21 @@ See `.env.example`:
 2. In Supabase: **Authentication → Providers → GitHub**, paste Client ID/Secret.
 3. Add redirect URL `https://<domain>/auth/callback`.
 4. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
-5. Apply all migrations in order: `0001_init.sql`, `0002_auth_grants_and_bootstrap.sql`, `0003_robust_profile_bootstrap.sql` (Supabase SQL editor or `supabase db push`).
+5. Apply all migrations in order: `0001_init.sql`, `0002_auth_grants_and_bootstrap.sql`, `0003_robust_profile_bootstrap.sql`, `0004_persistent_demo_state.sql`, `0005_resume_structured_payload.sql` (Supabase SQL editor or `supabase db push`).
 6. Set `TOKEN_ENCRYPTION_KEY` in the app environment.
 
-Migration 0002 is required for real accounts: it grants authenticated access to the private tables (RLS still restricts rows to the owner) and creates profiles/settings when a user signs up. Migration 0003 makes the signup trigger collision-safe, backfills profiles skipped by the old trigger, and keeps unnamed profiles out of the public project view. Once Supabase is configured, `middleware.ts` enforces a session for `/dashboard`, `/portfolio`, `/resume`, `/settings` unless the explicit demo cookie is present.
+Migration 0002 is required for real accounts: it grants authenticated access to the private tables (RLS still restricts rows to the owner) and creates profiles/settings when a user signs up. Migration 0003 makes the signup trigger collision-safe, backfills profiles skipped by the old trigger, and keeps unnamed profiles out of the public project view. Migration 0004 adds the persistent shared demo store, and 0005 stores the structured resume payload while keeping the old columns readable. Once Supabase is configured, `middleware.ts` enforces a session for `/dashboard`, `/portfolio`, `/resume`, `/settings` unless the explicit demo cookie is present.
 
 ## Configure the AI provider
 
-Set `AI_API_KEY` (and optionally `AI_BASE_URL`, `AI_MODEL`) to use an OpenAI-compatible chat-completions endpoint with JSON output. Without it the demo provider runs deterministically on the supplied metadata: it never invents features and reports a rest break for empty weeks.
+Set `AI_API_KEY` to use an OpenAI-compatible chat-completions endpoint. The included `.env.example` and Vercel configuration point at DeepSeek (`AI_BASE_URL=https://api.deepseek.com`, `AI_MODEL=deepseek-chat`); adding a DeepSeek API key is the only missing value. Without `AI_API_KEY`, the demo provider runs deterministically on the supplied metadata: it never invents features and reports a rest break for empty weeks. The same provider powers AI resume generation.
+
+## Use the Harvard resume
+
+1. From the dashboard, run AI analysis and generate at least one portfolio project (or sync and analyze tracked repositories).
+2. Open **Resume**. Contact, education, experience and skills are editable; AI fills the summary, projects and skills from repository evidence.
+3. Click **Generate resume**. With `AI_API_KEY` set this calls the configured provider (DeepSeek in the included setup); otherwise it uses the deterministic demo provider.
+4. Review the live Harvard-style preview, edit any section, then **Export PDF (print)**. This saves the resume and opens `/resume/print`, which auto-opens the browser print dialog for saving as PDF. **Copy text** copies a plain-text version of the template.
 
 ## Use GitHub sync
 
@@ -126,17 +140,18 @@ The token is encrypted with AES-256-GCM when `TOKEN_ENCRYPTION_KEY` is configure
 
 ## Test status (verified in this environment)
 
-- `npm run build` — passes (17 routes, TypeScript clean).
+- `npm run build` — passes (18 routes including `/resume/print`, TypeScript clean).
 - `npm run lint` — passes with 0 warnings.
-- `npm test` — 31 Vitest tests pass (i18n key parity, demo AI grounding, demo dataset/store, weekly/monthly activity, row mappers, token encryption, GitHub pagination/rate-limit/empty-repo handling, safe redirects, UTC week anchoring).
-- `npm run test:e2e` — 9 Playwright tests pass against `npm start -p 3100` (landing, language switch, login, public profile, demo entry → dashboard → all app pages, demo public-visibility toggle, demo exit, Supabase protected-route redirects). Run the server on port 3100 first (or set `E2E_BASE_URL`) and install browsers with `npx playwright install chromium`.
+- `npm test` — 37 Vitest tests pass (i18n key parity, demo AI grounding, demo dataset/store, weekly/monthly activity, row mappers, resume normalization/evidence/generation, token encryption, GitHub pagination/rate-limit/empty-repo handling, safe redirects, UTC week anchoring).
+- `npm run test:e2e` — 10 Playwright tests pass against `npm start -p 3100` (landing, language switch, login, public profile, demo entry → dashboard → all app pages, demo public-visibility toggle, demo exit, Supabase protected-route redirects, Harvard resume preview/print route). Run the server on port 3100 first (or set `E2E_BASE_URL`) and install browsers with `npx playwright install chromium`.
 
 ## Notes & limitations
 
 - Real GitHub OAuth/sync and the persistent Supabase data path are implemented but were **not verified against live credentials** in this environment (the Supabase GitHub provider was disabled and no authenticated test session was available). The demo provider and demo flow are the verified paths; the GitHub client itself has unit tests for pagination, incremental cursors, and rate limits.
-- Migrations 0002 and 0003 must be applied to the Supabase project before real-account pages can read/write data. They could not be applied from this environment because only the publishable key is available. Re-running 0002 is safe if it was already applied; 0003 still needs to be applied.
+- Migrations 0002, 0003, 0004, and 0005 must be applied to the Supabase project. Re-running 0002 is safe if it was already applied.
 - In development without `TOKEN_ENCRYPTION_KEY`, GitHub provider tokens are stored unencrypted with a warning. Production fails closed.
 - **Delete account data** removes all Devfolio rows for the signed-in user and signs them out; it does not delete the underlying Supabase auth identity.
 - Payments are placeholders (Free $0 / Pro $19 / Premium $49); no payment provider is wired.
-- Demo store is in-memory; changes reset on restart.
+- Without Supabase env, the demo store is in-memory and changes reset on restart. With Supabase env, demo changes are stored in the shared `demo_state` row so they survive serverless instance changes.
 - The PNG logo is expected at `public/images/devfolio-logo.png`; until it is added, the `DEVFOLIO` text placeholder is shown.
+- DeepSeek/OpenAI resume generation has not been exercised with a live API key in this environment; the deterministic provider path and the Harvard template are verified.

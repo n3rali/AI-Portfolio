@@ -80,12 +80,51 @@ body {
   animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+.harvard-resume {
+  font-family: "Times New Roman", Times, Georgia, serif;
+}
+
+.resume-preview {
+  width: 816px;
+  zoom: 0.42;
+}
+
+@media (min-width: 1024px) {
+  .resume-preview {
+    zoom: 0.46;
+  }
+}
+
+@media (min-width: 1280px) {
+  .resume-preview {
+    zoom: 0.54;
+  }
+}
+
+@page {
+  size: letter;
+  margin: 0;
+}
+
 @media print {
+  html {
+    background: #fff !important;
+  }
   body {
     background: #fff;
     color: #111;
   }
   .no-print {
     display: none !important;
+  }
+  .resume-print-page {
+    background: #fff !important;
+    padding: 0 !important;
+  }
+  .harvard-resume {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    box-shadow: none !important;
   }
 }

@@ -31,6 +31,12 @@ describe("demo dataset and store", () => {
     expect(getDemoState().profile.fullName).not.toBe("Changed");
   });
 
+  it("keeps each demo session's changes separate", () => {
+    getDemoState("session-a").profile.fullName = "Visitor A";
+    expect(getDemoState("session-b").profile.fullName).not.toBe("Visitor A");
+    expect(getDemoState("session-a").profile.fullName).toBe("Visitor A");
+  });
+
   it("derives skills from repos and analyses", () => {
     expect(skillsFromState(createDemoState()).length).toBeGreaterThan(0);
   });

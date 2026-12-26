@@ -95,3 +95,21 @@ test.describe("explicit demo exit", () => {
     await expect(page).toHaveURL(/\/login$/);
   });
 });
+
+test.describe("Harvard resume template", () => {
+  test("renders the template and print route from the demo dataset", async ({
+    page,
+  }) => {
+    await enterDemo(page);
+    await page.goto("/resume");
+    const sheet = page.locator(".harvard-resume").first();
+    await expect(sheet).toBeVisible();
+    await expect(sheet.locator("h1")).toContainText("Aruzhan Demo");
+    await expect(sheet).toContainText("taskflow");
+
+    await page.goto("/resume/print");
+    await expect(page.locator(".harvard-resume h1")).toContainText(
+      "Aruzhan Demo",
+    );
+  });
+});

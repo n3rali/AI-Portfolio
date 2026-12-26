@@ -6,7 +6,7 @@ import {
   mapRepository,
 } from "@/lib/data/mappers";
 import { decryptToken, encryptToken } from "@/lib/github/token";
-import { isDemoCookieValue } from "@/lib/demo/cookie";
+import { isDemoCookieValue, newDemoSessionId } from "@/lib/demo/cookie";
 
 describe("Supabase row mappers", () => {
   it("maps repository metadata into the UI shape", () => {
@@ -123,8 +123,9 @@ describe("GitHub token encryption", () => {
 });
 
 describe("demo session cookie", () => {
-  it("only accepts the explicit opt-in value", () => {
-    expect(isDemoCookieValue("1")).toBe(true);
+  it("only accepts a per-visitor session id", () => {
+    expect(isDemoCookieValue(newDemoSessionId())).toBe(true);
+    expect(isDemoCookieValue("1")).toBe(false);
     expect(isDemoCookieValue(undefined)).toBe(false);
     expect(isDemoCookieValue("true")).toBe(false);
   });

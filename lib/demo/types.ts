@@ -80,13 +80,52 @@ export type DemoPortfolioProject = {
   isPublic: boolean;
 };
 
+export type ResumeContact = {
+  name: string;
+  email: string;
+  phone: string;
+  location: string;
+  linkedin: string;
+  github: string;
+  website: string;
+};
+
+export type ResumeEducationEntry = {
+  institution: string;
+  degree: string;
+  location: string;
+  startDate: string;
+  endDate: string;
+  details: string[];
+};
+
+export type ResumeExperienceEntry = {
+  organization: string;
+  title: string;
+  location: string;
+  startDate: string;
+  endDate: string;
+  bullets: string[];
+};
+
+export type ResumeProjectEntry = {
+  name: string;
+  technologies: string[];
+  startDate: string;
+  endDate: string;
+  bullets: string[];
+};
+
 export type DemoResume = {
   locale: Locale;
   targetRole: string;
   summary: string;
-  experience: string[];
-  bullets: string[];
+  contact: ResumeContact;
+  education: ResumeEducationEntry[];
+  experience: ResumeExperienceEntry[];
+  projects: ResumeProjectEntry[];
   skills: string[];
+  provider?: "demo" | "ai";
 };
 
 export type DemoProfile = {

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getLocale } from "next-intl/server";
-import { getStateForUser, isDemoMode } from "@/lib/demo/store";
+import { getStateForUser, isDemoMode, saveDemoState } from "@/lib/demo/store";
 import { getAiProvider } from "@/lib/ai/openai";
 import type { RepoEvidence } from "@/lib/ai/provider";
 import type { Locale } from "@/lib/i18n/locale";
@@ -120,6 +120,7 @@ export async function analyzeRepo(repoId: string) {
     const existing = state.analyses.findIndex((a) => a.repoId === repoId);
     if (existing >= 0) state.analyses[existing] = analysis;
     else state.analyses.push(analysis);
+    await saveDemoState(state);
 
     revalidatePath("/dashboard/insights");
     revalidatePath("/dashboard");

@@ -85,6 +85,44 @@ export const demoProvider: AiProvider = {
       motivation: "Your progress is documented — you can now focus on the next milestone.",
     };
   },
+
+  async generateResume(input) {
+    const projects = input.evidenceProjects.slice(0, 6).map((project) => ({
+      name: project.name,
+      technologies: [...new Set(project.technologies)].filter(Boolean).slice(0, 8),
+      startDate: project.startDate ?? "",
+      endDate: project.endDate ?? "",
+      bullets: [...new Set(project.bullets)]
+        .filter(Boolean)
+        .map((bullet) => {
+          const cleaned = bullet.trim().replace(/\.+$/, "");
+          return cleaned ? `${capitalize(cleaned)}.` : "";
+        })
+        .filter(Boolean)
+        .slice(0, 4),
+    }));
+
+    const technologies = [
+      ...new Set([
+        ...projects.flatMap((p) => p.technologies),
+        ...input.skills,
+      ]),
+    ].filter(Boolean);
+    const skills = technologies.slice(0, 12);
+    const techText = projects
+      .flatMap((p) => p.technologies)
+      .slice(0, 5)
+      .join(", ");
+
+    const summary =
+      input.locale === "kk"
+        ? `${input.targetRole ? `${input.targetRole} бағытына бағытталған` : "Бағдарламалық жасақтама"} әзірлеушісі.${techText ? ` Тәжірибеде қолданылған технологиялар: ${techText}.` : ""}`
+        : input.locale === "ru"
+          ? `${input.targetRole ? `Разработчик, ориентированный на роль «${input.targetRole}»` : "Разработчик программного обеспечения"}.${techText ? ` Используемые технологии: ${techText}.` : ""}`
+          : `${input.targetRole ? `Developer targeting ${input.targetRole} roles` : "Software developer"}.${techText ? ` Hands-on experience with ${techText}.` : ""}`;
+
+    return { summary, projects, skills };
+  },
 };
 
 function capitalize(s: string) {

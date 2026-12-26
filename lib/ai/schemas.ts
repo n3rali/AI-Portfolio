@@ -25,3 +25,19 @@ export const reportSchema = z.object({
 });
 
 export type ReportPayload = z.infer<typeof reportSchema>;
+
+export const aiResumeProjectSchema = z.object({
+  name: z.string().max(200).default(""),
+  technologies: z.array(z.string().max(100)).max(30).default([]),
+  startDate: z.string().max(60).default(""),
+  endDate: z.string().max(60).default(""),
+  bullets: z.array(z.string().max(1_000)).max(20).default([]),
+});
+
+export const resumeGenerationSchema = z.object({
+  summary: z.string().max(4_000).default(""),
+  projects: z.array(aiResumeProjectSchema).max(10).default([]),
+  skills: z.array(z.string().max(100)).max(30).default([]),
+});
+
+export type ResumeGenerationPayload = z.infer<typeof resumeGenerationSchema>;

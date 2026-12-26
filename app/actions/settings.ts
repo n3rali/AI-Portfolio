@@ -2,7 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { getStateForUser, isDemoMode, resetStateForUser } from "@/lib/demo/store";
+import {
+  getStateForUser,
+  isDemoMode,
+  resetStateForUser,
+  saveDemoState,
+} from "@/lib/demo/store";
 import { createClient, getSessionUser } from "@/lib/supabase/server";
 import { signOut } from "./auth";
 
@@ -89,6 +94,7 @@ export async function saveProfile(input: {
   state.profile.avatarUrl = data.avatarUrl.slice(0, 500);
   state.profile.publicVisible = data.publicVisible;
   state.profile.notifications = data.notifications;
+  await saveDemoState(state);
 
   revalidatePath("/settings");
   revalidatePath(`/u/${state.profile.username}`);

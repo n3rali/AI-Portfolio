@@ -1,0 +1,11 @@
+.git
+.next
+node_modules
+.npm-cache
+.playwright-browsers
+playwright-report
+test-results
+.vercel
+.env.local
+supabase/.temp
+*.tsbuildinfo

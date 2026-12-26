@@ -3,28 +3,29 @@
 import { revalidatePath } from "next/cache";
 import { getLocale } from "next-intl/server";
 import { z } from "zod";
-import { getStateForUser, isDemoMode } from "@/lib/demo/store";
+import { getAiProvider } from "@/lib/ai/openai";
+import { getStateForUser, isDemoMode, saveDemoState } from "@/lib/demo/store";
+import type { DemoResume, DemoState } from "@/lib/demo/types";
 import type { Locale } from "@/lib/i18n/locale";
+import { buildResumeEvidence } from "@/lib/resume/evidence";
+import { resumeSchema } from "@/lib/resume/model";
 import { createClient, getSessionUser } from "@/lib/supabase/server";
-import type { DemoResume } from "@/lib/demo/types";
 
-type ResumeInput = {
-  summary: string;
-  experience: string[];
-  bullets: string[];
-  skills: string[];
-  targetRole: string;
-};
+function legacyExperience(resume: DemoResume): string[] {
+  return resume.experience
+    .map((entry) => [entry.title, entry.organization].filter(Boolean).join(" — "))
+    .filter(Boolean)
+    .slice(0, 50);
+}
 
-const resumeSchema = z.object({
-  summary: z.string().max(10_000),
-  experience: z.array(z.string().max(1_000)).max(50),
-  bullets: z.array(z.string().max(1_000)).max(100),
-  skills: z.array(z.string().max(200)).max(100),
-  targetRole: z.string().max(500),
-});
+function legacyBullets(resume: DemoResume): string[] {
+  return [
+    ...resume.experience.flatMap((entry) => entry.bullets),
+    ...resume.projects.flatMap((entry) => entry.bullets),
+  ].slice(0, 80);
+}
 
-async function persistResume(userId: string, resume: DemoResume) {
+async function persistResume(userId: string, resume: DemoResume): Promise<boolean> {
   const supabase = await createClient();
   const { data: existing } = await supabase
     .from("resume_documents")
@@ -39,9 +40,10 @@ async function persistResume(userId: string, resume: DemoResume) {
     language: resume.locale,
     target_role: resume.targetRole,
     summary: resume.summary,
-    experience: resume.experience,
-    bullets: resume.bullets,
+    experience: legacyExperience(resume),
+    bullets: legacyBullets(resume),
     skills: resume.skills,
+    payload: resume,
   };
 
   if (existing) {
@@ -58,131 +60,165 @@ async function persistResume(userId: string, resume: DemoResume) {
   return !error;
 }
 
+async function commitResume(
+  demo: boolean,
+  state: DemoState,
+  resume: DemoResume,
+): Promise<boolean> {
+  if (demo) {
+    state.resume = resume;
+    await saveDemoState(state);
+    return true;
+  }
+  const user = await getSessionUser();
+  if (!user) return false;
+  return persistResume(user.id, resume);
+}
+
 export async function generateResume(targetRole: string) {
   const parsedRole = z.string().max(500).safeParse(targetRole);
   if (!parsedRole.success) return { ok: false, error: "invalid_input" };
+
   const demo = await isDemoMode();
   const state = await getStateForUser();
   const locale = (await getLocale()) as Locale;
   const role = parsedRole.data.trim().slice(0, 120);
+  const current = state.resume;
+  const provider = getAiProvider();
 
-  const analyses = state.analyses;
-  const projects = state.portfolio;
+  try {
+    const generated = await provider.generateResume({
+      locale,
+      targetRole: role,
+      profile: {
+        name: state.profile.fullName,
+        headline: state.profile.headline,
+        bio: state.profile.bio,
+      },
+      education: current.education,
+      experience: current.experience,
+      projects: current.projects,
+      skills: current.skills,
+      evidenceProjects: buildResumeEvidence(state, locale),
+    });
 
-  const bullets = analyses.flatMap((a) => a.resumeBullets).slice(0, 6);
-  const skills = [...new Set(analyses.flatMap((a) => a.skills))].slice(0, 10);
-  const detectedTechnologies = [
-    ...new Set([
-      ...skills,
-      ...state.repositories.map((r) => r.language).filter(Boolean),
-    ]),
-  ].slice(0, 5);
-  const technologyText = detectedTechnologies.join(", ");
-  const experience = projects.map(
-    (p) => `${p.title} — ${p.contribution}`,
-  );
+    const nextResume: DemoResume = {
+      ...current,
+      locale,
+      targetRole: role,
+      summary: generated.summary.trim() || current.summary,
+      projects: generated.projects.length > 0 ? generated.projects : current.projects,
+      skills: generated.skills.length > 0 ? generated.skills : current.skills,
+      contact: {
+        ...current.contact,
+        name: current.contact.name.trim() || state.profile.fullName,
+      },
+      provider: provider.name,
+    };
 
-  const summaryByLocale: Record<Locale, string> = {
-    kk: `${role ? `${role} лауазымына бағытталған` : "Full-stack"} әзірлеуші.${technologyText ? ` Негізгі технологиялар: ${technologyText}.` : ""}`,
-    ru: `Разработчик${role ? `, целящийся на позицию «${role}»` : " full-stack"}.${technologyText ? ` Ключевые технологии: ${technologyText}.` : ""}`,
-    en: `Developer${role ? ` targeting ${role} roles` : " focused on full-stack"}.${technologyText ? ` Core technologies: ${technologyText}.` : ""}`,
-  };
+    if (!demo) {
+      const user = await getSessionUser();
+      if (!user) return { ok: false, error: "unauthorized" };
+      if (user.email && !nextResume.contact.email) {
+        nextResume.contact.email = user.email;
+      }
+    }
 
-  const nextResume: DemoResume = {
-    locale,
-    targetRole: role,
-    summary: summaryByLocale[locale],
-    experience,
-    bullets,
-    skills,
-  };
+    const saved = await commitResume(demo, state, nextResume);
+    if (!saved) return { ok: false, error: "save_failed" };
+    revalidatePath("/resume");
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "generate_failed" };
+  }
+}
 
+export async function saveResume(input: unknown) {
+  const parsed = resumeSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "invalid_input" };
+
+  const demo = await isDemoMode();
   if (demo) {
-    state.resume = nextResume;
+    const state = await getStateForUser();
+    state.resume = parsed.data;
+    await saveDemoState(state);
   } else {
     const user = await getSessionUser();
     if (!user) return { ok: false, error: "unauthorized" };
-    const saved = await persistResume(user.id, nextResume);
+    const saved = await persistResume(user.id, parsed.data);
     if (!saved) return { ok: false, error: "save_failed" };
   }
-
   revalidatePath("/resume");
   return { ok: true };
 }
 
-export async function saveResume(input: ResumeInput) {
-  const parsed = resumeSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: "invalid_input" };
-  const data = parsed.data;
-  const demo = await isDemoMode();
-  const state = await getStateForUser();
-  const nextResume: DemoResume = {
-    ...state.resume,
-    targetRole: data.targetRole.slice(0, 120),
-    summary: data.summary.slice(0, 2000),
-    experience: data.experience.map((s) => s.slice(0, 500)),
-    bullets: data.bullets.map((s) => s.slice(0, 500)),
-    skills: data.skills.map((s) => s.slice(0, 60)),
-  };
-  if (demo) {
-    state.resume = nextResume;
-  } else {
-    const user = await getSessionUser();
-    if (!user) return { ok: false, error: "unauthorized" };
-    const saved = await persistResume(user.id, nextResume);
-    if (!saved) return { ok: false, error: "save_failed" };
-  }
-  revalidatePath("/resume");
-  return { ok: true };
+function stripEmphasis(summary: string): string {
+  return summary
+    .replace(
+      /\s*(?:Emphasis on|Акцент на|Назар аударылады:)[^.]+\.\s*$/i,
+      "",
+    )
+    .trim();
 }
 
 export async function adaptResumeToJob(jobDescription: string) {
   const parsedJob = z.string().max(20_000).safeParse(jobDescription);
   if (!parsedJob.success) return { ok: false, error: "invalid_input" };
+
   const demo = await isDemoMode();
   const state = await getStateForUser();
   const locale = (await getLocale()) as Locale;
-  const jd = parsedJob.data.toLowerCase();
+  const job = parsedJob.data;
+  const jd = job.toLowerCase();
+  const current = state.resume;
 
-  const matchedSkills = state.resume.skills.filter((s) =>
-    jd.includes(s.toLowerCase()),
+  const matchedSkills = current.skills.filter((skill) =>
+    jd.includes(skill.toLowerCase()),
   );
-  const matchedBullets = state.resume.bullets.filter((b) => {
-    const words = b.toLowerCase().split(/\W+/).filter((w) => w.length > 4);
-    return words.some((w) => jd.includes(w));
-  });
+  const keywords = jd.split(/\W+/).filter((word) => word.length > 3);
+  const score = (value: string) => {
+    const text = value.toLowerCase();
+    return keywords.reduce((total, word) => total + (text.includes(word) ? 1 : 0), 0);
+  };
+  const reorder = (bullets: string[]) =>
+    [...bullets].sort((a, b) => score(b) - score(a));
 
+  const allBullets = [
+    ...current.experience.flatMap((entry) => entry.bullets),
+    ...current.projects.flatMap((entry) => entry.bullets),
+  ];
+  const matchedBullets = allBullets.filter((bullet) => score(bullet) > 0).length;
   const keyword = matchedSkills.length
     ? matchedSkills.join(", ")
-    : state.resume.skills.slice(0, 3).join(", ");
-
-  const summaryByLocale: Record<Locale, string> = {
-    kk: `${state.resume.summary} Назар аударылады: ${keyword}.`,
-    ru: `${state.resume.summary} Акцент на ${keyword}.`,
-    en: `${state.resume.summary} Emphasis on ${keyword}.`,
-  };
+    : current.skills.slice(0, 3).join(", ");
+  const emphasis = keyword
+    ? locale === "kk"
+      ? `Назар аударылады: ${keyword}.`
+      : locale === "ru"
+        ? `Акцент на ${keyword}.`
+        : `Emphasis on ${keyword}.`
+    : "";
 
   const nextResume: DemoResume = {
-    ...state.resume,
+    ...current,
     locale,
-    summary: summaryByLocale[locale],
-    bullets: matchedBullets.length
-      ? [...matchedBullets, ...state.resume.bullets.filter((b) => !matchedBullets.includes(b))]
-      : state.resume.bullets,
+    summary: [stripEmphasis(current.summary), emphasis].filter(Boolean).join(" "),
+    experience: current.experience.map((entry) => ({
+      ...entry,
+      bullets: reorder(entry.bullets),
+    })),
+    projects: current.projects.map((entry) => ({
+      ...entry,
+      bullets: reorder(entry.bullets),
+    })),
   };
-  if (demo) {
-    state.resume = nextResume;
-  } else {
-    const user = await getSessionUser();
-    if (!user) return { ok: false, error: "unauthorized" };
-    const saved = await persistResume(user.id, nextResume);
-    if (!saved) return { ok: false, error: "save_failed" };
-  }
 
+  const saved = await commitResume(demo, state, nextResume);
+  if (!saved) return { ok: false, error: "save_failed" };
   revalidatePath("/resume");
   return {
     ok: true,
     matchedSkills: matchedSkills.length,
-    matchedBullets: matchedBullets.length,
+    matchedBullets,
   };
 }

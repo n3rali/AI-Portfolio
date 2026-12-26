@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getLocale } from "next-intl/server";
 import { z } from "zod";
-import { getStateForUser, isDemoMode } from "@/lib/demo/store";
+import { getStateForUser, isDemoMode, saveDemoState } from "@/lib/demo/store";
 import { createClient, getSessionUser } from "@/lib/supabase/server";
 import type {
   AnalysisRow,
@@ -71,6 +71,7 @@ export async function togglePortfolioVisibility(id: string) {
   const item = state.portfolio.find((p) => p.id === id);
   if (!item) return { ok: false, error: "not_found" };
   item.isPublic = !item.isPublic;
+  await saveDemoState(state);
   revalidatePath("/portfolio");
   revalidatePath(`/u/${state.profile.username}`);
   return { ok: true };
@@ -127,6 +128,7 @@ export async function savePortfolioProject(
   item.contribution = inputData.contribution.slice(0, 1000);
   item.githubUrl = inputData.githubUrl.slice(0, 500);
   item.demoUrl = inputData.demoUrl.slice(0, 500);
+  await saveDemoState(state);
   revalidatePath("/portfolio");
   revalidatePath(`/u/${state.profile.username}`);
   return { ok: true };
@@ -229,6 +231,7 @@ export async function generatePortfolio() {
     });
   }
   void locale;
+  await saveDemoState(state);
 
   revalidatePath("/portfolio");
   revalidatePath(`/u/${state.profile.username}`);

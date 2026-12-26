@@ -197,13 +197,15 @@ Relationships: everything hangs off `user_id` (FK → auth.users); repository-sc
 
 ## 17. Key Decisions
 
-- Routes: `/dashboard` (overview), `/dashboard/projects`, `/dashboard/activity`, `/dashboard/insights`, `/dashboard/reports`, `/portfolio`, `/resume`, `/settings`, `/u/[username]` — all app pages except `/u/[username]` share one sidebar shell.
+- Routes: `/dashboard` (overview), `/dashboard/projects`, `/dashboard/activity`, `/dashboard/insights`, `/dashboard/reports`, `/portfolio`, `/resume`, `/resume/print`, `/settings`, `/u/[username]` — all app pages except `/u/[username]` and `/resume/print` share one sidebar shell.
 - Pricing placeholder: Free $0, Pro $19, Premium $49 per month; no payments.
 - Default locale `kk`, selectable `en`/`ru`; locale stored in cookie.
 - Signed-in users read/write real Supabase rows (RLS owner policies, explicit authenticated grants in migration 0002). The demo dataset is never mixed into a real account; signed-in users do not see the demo badge.
-- Migrations 0002 and 0003 are required for real accounts: table grants, a collision-safe signup trigger that creates profiles/settings, and read-only public profile views.
+- Migrations 0002, 0003, 0004, and 0005 are required: table grants, a collision-safe signup trigger, read-only public profile views, a persistent shared demo store for serverless hosting, and a structured resume payload.
+- Resume layout follows the Harvard-style one-page format (name/contact, summary, education, experience, projects, skills), with a standalone print route and AI-generated summary/projects/skills. DeepSeek is configured through the existing OpenAI-compatible provider settings.
 
 ## 18. Implementation Status
 
-- **Done and verified in this environment:** landing, i18n (kk/en/ru), demo entry with and without Supabase env, dashboard/projects/activity/insights/reports/portfolio/resume/settings UI, public profile visibility toggle, Supabase route protection, build/lint/unit/e2e.
-- **Implemented, pending live credentials:** real Supabase persistence, GitHub OAuth + repo/commit/PR sync, AI provider (`OpenAICompatibleProvider`). Migrations 0002 and 0003 must be applied to the project; the Supabase GitHub provider was disabled and no authenticated test session was available.
+- **Done and verified in this environment:** landing, i18n (kk/en/ru), demo entry with and without Supabase env, dashboard/projects/activity/insights/reports/portfolio/resume/settings UI, public profile visibility toggle, Supabase route protection, Harvard-style resume template with print route, build/lint/unit/e2e.
+- **Demo isolation (0006):** each demo visitor gets a private copy keyed by a random cookie id; RLS exposes only the row matching the `x-demo-session` header.
+- **Implemented, pending live credentials:** real Supabase persistence, GitHub OAuth + repo/commit/PR sync, AI provider (`OpenAICompatibleProvider`, including resume generation). Migrations 0002–0005 have been applied to the project; the Supabase GitHub provider was disabled and no authenticated test session was available. DeepSeek endpoint/model are preconfigured; only `AI_API_KEY` is missing.

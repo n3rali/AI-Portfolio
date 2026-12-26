@@ -201,19 +201,90 @@ export function createDemoState(): DemoState {
     ],
     resume: {
       locale: "en",
-      targetRole: "",
+      targetRole: "Full-stack Developer",
       summary:
         "Full-stack developer focused on building web applications with React, Next.js and PostgreSQL, with a strong interest in clean architecture and secure APIs.",
+      contact: {
+        name: "Aruzhan Demo",
+        email: "aruzhan.demo@example.com",
+        phone: "+7 700 000 00 00",
+        location: "Almaty, Kazakhstan",
+        linkedin: "linkedin.com/in/aruzhan-demo",
+        github: "github.com/demo",
+        website: "",
+      },
+      education: [
+        {
+          institution: "Al-Farabi Kazakh National University",
+          degree: "B.Sc. in Computer Science",
+          location: "Almaty, Kazakhstan",
+          startDate: "2022",
+          endDate: "2026",
+          details: [
+            "Relevant coursework: Data Structures, Databases, Web Development",
+            "GPA: 3.8/4.0",
+          ],
+        },
+      ],
       experience: [
-        "Built a team task manager (Next.js, PostgreSQL) with JWT authentication and a drag-and-drop kanban board.",
-        "Developed a Python study tracker and fixed a database synchronization issue affecting study sessions.",
+        {
+          organization: "University Software Club",
+          title: "Full-stack Developer",
+          location: "Almaty, Kazakhstan",
+          startDate: "2024",
+          endDate: "Present",
+          bullets: [
+            "Implemented JWT authentication and server-side token validation for a team task manager.",
+            "Built a drag-and-drop kanban board with Next.js and PostgreSQL.",
+            "Fixed a session synchronization bug affecting study-session records.",
+          ],
+        },
       ],
-      bullets: [
-        "Implemented JWT authentication with server-side token validation in Next.js.",
-        "Fixed a session synchronization bug in a Python study tracker.",
-        "Built responsive dashboard components for a student notes platform.",
+      projects: [
+        {
+          name: "taskflow",
+          technologies: ["TypeScript", "Next.js", "PostgreSQL", "JWT"],
+          startDate: "2025",
+          endDate: "Present",
+          bullets: [
+            "Implemented JWT authentication and improved API security through token validation.",
+            "Built a responsive drag-and-drop kanban board.",
+            "Added PostgreSQL indexes for the deals table.",
+          ],
+        },
+        {
+          name: "studytracker",
+          technologies: ["Python", "SQLite"],
+          startDate: "2025",
+          endDate: "",
+          bullets: [
+            "Fixed database synchronization issues for study sessions.",
+            "Added a weekly progress chart.",
+          ],
+        },
+        {
+          name: "campus-notes",
+          technologies: ["JavaScript", "CSS", "HTML"],
+          startDate: "2024",
+          endDate: "",
+          bullets: [
+            "Built responsive dashboard components.",
+            "Improved API error handling and status codes.",
+          ],
+        },
       ],
-      skills: ["TypeScript", "Next.js", "React", "PostgreSQL", "Python", "Git"],
+      skills: [
+        "TypeScript",
+        "Next.js",
+        "React",
+        "PostgreSQL",
+        "Python",
+        "JavaScript",
+        "CSS",
+        "HTML",
+        "Git",
+      ],
+      provider: "demo",
     },
   };
 }

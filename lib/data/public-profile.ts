@@ -1,6 +1,6 @@
 import "server-only";
 import { DEMO_USERNAME } from "@/lib/demo/dataset";
-import { getDemoState } from "@/lib/demo/store";
+import { getDemoStateForRequest } from "@/lib/demo/store";
 import type {
   DemoPortfolioProject,
   DemoProfile,
@@ -72,7 +72,7 @@ export async function getPublicProfile(
     if (username !== DEMO_USERNAME) return null;
   }
 
-  const state = getDemoState();
+  const state = await getDemoStateForRequest();
   if (username !== state.profile.username) return null;
   return { profile: state.profile, projects: state.portfolio };
 }

@@ -11,6 +11,7 @@ import type {
   LocalizedText,
 } from "@/lib/demo/types";
 import { isLocale, type Locale } from "@/lib/i18n/locale";
+import { normalizeResume, resumeSchema } from "@/lib/resume/model";
 
 /** Database row shapes for the tables the app reads. Kept loose on purpose. */
 export type ProfileRow = {
@@ -100,6 +101,7 @@ export type ResumeRow = {
   experience: unknown;
   bullets: unknown;
   skills: unknown;
+  payload?: unknown | null;
 };
 
 export type ProfileMeta = {
@@ -238,24 +240,21 @@ export function mapPortfolio(row: PortfolioRow): DemoPortfolioProject {
   };
 }
 
-export function emptyResume(locale: Locale): DemoResume {
-  return {
-    locale,
-    targetRole: "",
-    summary: "",
-    experience: [],
-    bullets: [],
-    skills: [],
-  };
-}
-
 export function mapResume(row: ResumeRow): DemoResume {
-  return {
-    locale: localeOf(row.language),
-    targetRole: row.target_role ?? "",
-    summary: row.summary ?? "",
-    experience: strings(row.experience),
-    bullets: strings(row.bullets),
-    skills: strings(row.skills),
-  };
+  const locale = localeOf(row.language);
+  if (row.payload != null) {
+    const structured = resumeSchema.safeParse(row.payload);
+    if (structured.success) return structured.data;
+  }
+  return normalizeResume(
+    {
+      locale,
+      targetRole: row.target_role ?? "",
+      summary: row.summary ?? "",
+      experience: row.experience,
+      bullets: row.bullets,
+      skills: row.skills,
+    },
+    locale,
+  );
 }

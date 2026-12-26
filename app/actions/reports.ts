@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getLocale } from "next-intl/server";
-import { getStateForUser, isDemoMode } from "@/lib/demo/store";
+import { getStateForUser, isDemoMode, saveDemoState } from "@/lib/demo/store";
 import { demoProvider } from "@/lib/ai/demo";
 import { openAiProvider } from "@/lib/ai/openai";
 import type { AiProvider } from "@/lib/ai/provider";
@@ -178,6 +178,7 @@ export async function generateWeeklyReport() {
         (r) => r.weekStart.slice(0, 10) !== report.weekStart.slice(0, 10),
       ),
     ];
+    await saveDemoState(state);
     revalidatePath("/dashboard/reports");
     revalidatePath("/dashboard");
     return { ok: true };
@@ -217,6 +218,7 @@ export async function generateWeeklyReport() {
         (r) => r.weekStart.slice(0, 10) !== report.weekStart.slice(0, 10),
       ),
     ];
+    await saveDemoState(state);
 
     revalidatePath("/dashboard/reports");
     revalidatePath("/dashboard");

@@ -3,15 +3,16 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { getStateForUser, isDemoMode } from "@/lib/demo/store";
-import { DEMO_COOKIE, DEMO_COOKIE_VALUE } from "@/lib/demo/cookie";
+import { getStateForUser, isDemoMode, saveDemoState } from "@/lib/demo/store";
+import { DEMO_COOKIE, isDemoCookieValue, newDemoSessionId } from "@/lib/demo/cookie";
 import { createClient, getSessionUser } from "@/lib/supabase/server";
 import { safeInternalPath } from "@/lib/auth/safe-redirect";
 
 /** Opt into the clearly labeled demo dataset and open the dashboard. */
 export async function enterDemoMode(formData?: FormData) {
   const store = await cookies();
-  store.set(DEMO_COOKIE, DEMO_COOKIE_VALUE, {
+  const current = store.get(DEMO_COOKIE)?.value;
+  store.set(DEMO_COOKIE, isDemoCookieValue(current) ? current : newDemoSessionId(), {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
@@ -56,6 +57,7 @@ export async function toggleTracked(repoId: string) {
   const repo = state.repositories.find((r) => r.id === repoId);
   if (!repo) return { ok: false, error: "not_found" };
   repo.tracked = !repo.tracked;
+  await saveDemoState(state);
   revalidatePath("/dashboard/projects");
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/insights");

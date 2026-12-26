@@ -2,8 +2,8 @@ import "server-only";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import type { DemoState } from "@/lib/demo/types";
+import { emptyResume } from "@/lib/resume/model";
 import {
-  emptyResume,
   mapAnalysis,
   mapCommit,
   mapPortfolio,
@@ -91,7 +91,7 @@ export async function loadUserState(user: User): Promise<DemoState> {
       .order("position", { ascending: true }),
     supabase
       .from("resume_documents")
-      .select("language, target_role, summary, experience, bullets, skills")
+      .select("language, target_role, summary, experience, bullets, skills, payload")
       .eq("user_id", userId)
       .order("updated_at", { ascending: false })
       .limit(1)
@@ -133,22 +133,34 @@ export async function loadUserState(user: User): Promise<DemoState> {
   }
 
   const resumeRow = (resumeRes.data ?? null) as ResumeRow | null;
+  const mappedProfile = mapProfile(
+    profile,
+    meta,
+    (settingsRes.data ?? null) as SettingsRow | null,
+    Boolean(githubRes.data),
+  );
+  const resume = resumeRow
+    ? mapResume(resumeRow)
+    : emptyResume(
+        profile?.locale === "kk" || profile?.locale === "ru"
+          ? profile.locale
+          : "en",
+      );
+  const githubLogin = (githubRes.data as { login?: string } | null)?.login;
+  if (!resume.contact.name) resume.contact.name = mappedProfile.fullName;
+  if (!resume.contact.email && user.email) resume.contact.email = user.email;
+  if (!resume.contact.github && githubLogin) {
+    resume.contact.github = `https://github.com/${githubLogin}`;
+  }
 
   return {
-    profile: mapProfile(
-      profile,
-      meta,
-      (settingsRes.data ?? null) as SettingsRow | null,
-      Boolean(githubRes.data),
-    ),
+    profile: mappedProfile,
     repositories: ((reposRes.data ?? []) as RepositoryRow[]).map(mapRepository),
     commits: ((commitsRes.data ?? []) as CommitRow[]).map(mapCommit),
     pullRequests: ((pullRequestsRes.data ?? []) as PullRequestRow[]).map(mapPullRequest),
     analyses: [...analysesByRepo.values()],
     reports: ((reportsRes.data ?? []) as ReportRow[]).map(mapReport),
     portfolio: ((portfolioRes.data ?? []) as PortfolioRow[]).map(mapPortfolio),
-    resume: resumeRow
-      ? mapResume(resumeRow)
-      : emptyResume(profile?.locale === "kk" || profile?.locale === "ru" ? profile.locale : "en"),
+    resume,
   };
 }
